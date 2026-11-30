@@ -4,8 +4,20 @@ set -euo pipefail
 key=$1
 export SSH_KEY_PASSPHRASE_FILE=$2
 
-if [[ ! -r "$key" || ! -r "$SSH_KEY_PASSPHRASE_FILE" ]]; then
-    echo "SSH login key or agenix passphrase is missing or unreadable." >&2
+if [[ ! -r "$key" ]]; then
+    echo "SSH login key is missing or unreadable." >&2
+    exit 1
+fi
+
+# On macOS the GUI session can start before the system agenix job publishes its secrets.
+if [[ ${3:-} == --wait-for-passphrase ]]; then
+    deadline=$((SECONDS + 60))
+    while [[ ! -r "$SSH_KEY_PASSPHRASE_FILE" ]] && ((SECONDS < deadline)); do
+        sleep 0.25
+    done
+fi
+if [[ ! -r "$SSH_KEY_PASSPHRASE_FILE" ]]; then
+    echo "SSH login agenix passphrase is missing or unreadable." >&2
     exit 1
 fi
 

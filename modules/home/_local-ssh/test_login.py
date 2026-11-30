@@ -5,6 +5,7 @@ import shlex
 from pathlib import Path
 import subprocess
 import tempfile
+from threading import Timer
 import unittest
 
 
@@ -33,9 +34,10 @@ class LoaderTests(unittest.TestCase):
         self.agent.terminate()
         self.agent.wait(timeout=5)
 
-    def load(self, secret=None):
+    def load(self, secret=None, *options):
         return subprocess.run([
             os.environ["SSH_LOGIN_LOADER"], str(self.key), str(secret or self.secret),
+            *options,
         ], env=self.env, capture_output=True, text=True, timeout=20)
 
     def test_unlock_no_expiry_manual_removal_and_agent_exit(self):
@@ -54,6 +56,18 @@ class LoaderTests(unittest.TestCase):
         self.stop_agent()
         listed = subprocess.run(["ssh-add", "-l"], env=self.env, capture_output=True)
         self.assertEqual(listed.returncode, 2)
+
+    def test_waits_for_passphrase_published_after_login(self):
+        pending = self.secret.rename(self.root / "pending")
+        publish = Timer(1, pending.rename, args=(self.secret,))
+        publish.start()
+        try:
+            result = self.load(self.secret, "--wait-for-passphrase")
+        finally:
+            publish.cancel()
+            publish.join()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        subprocess.run(["ssh-add", "-T", str(self.key) + ".pub"], env=self.env, check=True)
 
     def test_missing_secret_fails_without_prompt(self):
         result = self.load(self.root / "missing")

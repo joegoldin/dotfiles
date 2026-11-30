@@ -43,6 +43,7 @@ assert login.Service.Type == "oneshot" && login.Service.RemainAfterExit;
 assert !(login.Service ? Restart);
 assert macLogin.RunAtLoad && macLogin.KeepAlive == null;
 assert lib.hasInfix "ssh-login-load-key" (lib.last macLogin.ProgramArguments);
+assert lib.hasInfix "--wait-for-passphrase" (lib.last macLogin.ProgramArguments);
 assert lib.hasInfix "launchctl setenv SSH_AUTH_SOCK" (lib.last macLogin.ProgramArguments);
 pkgs.runCommand "local-ssh-tests"
   {

@@ -16,7 +16,7 @@ in
       allowedSigners = "${config.xdg.configHome}/git/allowed_signers";
       loader = import ./_local-ssh/package.nix { inherit pkgs; };
       loadKey = ''
-        ${lib.getExe loader} ${lib.escapeShellArg "${config.home.homeDirectory}/.ssh/id_ed25519"} /run/agenix/ssh-key-passphrase
+        ${lib.getExe loader} ${lib.escapeShellArg "${config.home.homeDirectory}/.ssh/id_ed25519"} /run/agenix/ssh-key-passphrase --wait-for-passphrase
       '';
       setAgentEnvironment = ''
         /bin/launchctl setenv SSH_AUTH_SOCK "$(${lib.getExe pkgs.getconf} DARWIN_USER_TEMP_DIR)/${config.services.ssh-agent.socket}"
@@ -43,6 +43,7 @@ in
             ''
           ];
           RunAtLoad = true;
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/ssh-login-key.log";
         };
       };
 
