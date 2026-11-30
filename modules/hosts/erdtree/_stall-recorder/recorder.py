@@ -40,8 +40,10 @@ def cgroup_bytes(parent, disk_dev):
             for line in path.read_text().splitlines():
                 dev, *fields = line.split()
                 if dev == disk_dev:  # counting both mapper and disk would double count
-                    fields = dict(f.split('=') for f in fields)
-                    units[path.parent.name] = (int(fields['rbytes']), int(fields['wbytes']))
+                    counters = dict(f.split('=') for f in fields)
+                    # The kernel can report the device without any counters.
+                    if 'rbytes' in counters and 'wbytes' in counters:
+                        units[path.parent.name] = (int(counters['rbytes']), int(counters['wbytes']))
                     break
         except FileNotFoundError:  # transient units disappear between list and read
             continue

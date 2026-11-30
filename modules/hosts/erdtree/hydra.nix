@@ -7,8 +7,15 @@ let
 in
 {
   den.aspects.erdtree.nixos =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
+      pg = config.services.postgresql;
+      pgPort = 5432;
       features = [
         "nixos-test"
         "benchmark"
@@ -35,6 +42,8 @@ in
       services.hydra = {
         enable = true;
         inherit (caches) hydraURL;
+        # Use PostgreSQL's idempotent setup instead of Hydra's default DB bootstrap.
+        dbi = "dbi:Pg:dbname=hydra;user=hydra;host=/run/postgresql;port=${toString pgPort}";
         listenHost = loopback;
         notificationSender = "hydra@erdtree";
         useSubstitutes = true;
@@ -44,12 +53,39 @@ in
           binary_cache_secret_key_file = ${config.age.secrets.hydra-cache-signing-key.path}
         '';
       };
-      # Keep the existing PG18 data directory; Hydra creates a separate DB.
+      # Keep the existing PG18 data directory and provision a separate Hydra DB.
       services.postgresql = {
+        enable = true;
         package = pkgs.postgresql_18;
         enableTCPIP = false;
+        settings.port = pgPort;
+        ensureDatabases = [ "hydra" ];
+        ensureUsers = [
+          {
+            name = "hydra";
+            ensureDBOwnership = true;
+          }
+        ];
+        identMap = ''
+          hydra hydra hydra
+          hydra hydra-queue-runner hydra
+          hydra hydra-www hydra
+          hydra root hydra
+        '';
+        authentication = ''
+          local hydra hydra peer map=hydra
+        '';
       };
       systemd.services = {
+        hydra-init = {
+          requires = [ "postgresql.target" ];
+          after = [ "postgresql.target" ];
+          preStart = lib.mkAfter ''
+            runuser -u ${pg.superUser} -- ${pg.package}/bin/psql \
+              -X -v ON_ERROR_STOP=1 -p ${toString pg.settings.port} -d hydra \
+              -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm'
+          '';
+        };
         hydra-tailnet = caches.serve {
           inherit config;
           backend = "http://${loopback}:${toString config.services.hydra.port}";

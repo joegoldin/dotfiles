@@ -12,6 +12,20 @@ import recorder as rec
 
 
 class RecorderTests(unittest.TestCase):
+    def test_cgroup_bytes(self):
+        with tempfile.TemporaryDirectory() as td:
+            parent = Path(td)
+            readings = {
+                'idle.service': '8:0 \n',
+                'active.service': '254:0 rbytes=100 wbytes=200\n8:0 rbytes=10 wbytes=20 rios=1\n',
+                'other.service': '8:16 rbytes=30 wbytes=40\n',
+            }
+            for name, reading in readings.items():
+                unit = parent / name
+                unit.mkdir()
+                (unit / 'io.stat').write_text(reading)
+            self.assertEqual(rec.cgroup_bytes(parent, '8:0'), {'active.service': (10, 20)})
+
     def test_deltas(self):
         a = [0] * 17
         b = [0] * 17
