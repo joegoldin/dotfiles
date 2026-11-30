@@ -40,6 +40,7 @@
             "synthetic/hf:zai-org/GLM-5.3-Flash"
             "synthetic/hf:deepseek-ai/DeepSeek-V4.1-Flash-1017"
             "synthetic/hf:moonshotai/Kimi-K3.1-Pro"
+            "synthetic/hf:thinkingmachines/Inkling-2-Mini"
           ];
         };
         environment = lib.filterAttrs (_: key: key.file != null) {
