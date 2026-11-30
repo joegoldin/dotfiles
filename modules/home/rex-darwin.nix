@@ -1,5 +1,5 @@
-# Match the shared Ghostty font and the Mac's size override. Other Rex app
-# preferences (layout, sidebar, imported themes, etc.) remain user-owned.
+# Match the shared Ghostty font and manage two native global shortcuts.
+# Other Rex app preferences remain user-owned.
 {
   den.aspects.rex.homeManager =
     {
@@ -19,6 +19,7 @@
         "Workspace.terminalCopyOnSelect" = ghostty.copy-on-select;
         "Workspace.terminalStartupCommand" = "/etc/profiles/per-user/joe/bin/fish";
         "Workspace.terminalUseThemePalette" = true;
+        "Workspace.experiments.isQuickTerminalEnabled" = true;
       };
       xdg.configFile."rex/themes/Gruvbox Dark Hard".source = ./_rex/gruvbox-dark-hard;
       home.activation = {
@@ -26,6 +27,10 @@
         rexClipboardShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           run /usr/bin/defaults write com.superlogical.rex NSUserKeyEquivalents \
             -dict-add Copy '@c' Paste '@v'
+        '';
+        rexGlobalShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${pkgs.python3}/bin/python3 ${./_rex/merge-mac-shortcuts.py} \
+            ${lib.escapeShellArg "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/Shortcuts/shortcuts.json"}
         '';
         rexTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
           run ${pkgs.python3}/bin/python3 ${./_rex/import-theme.py} \

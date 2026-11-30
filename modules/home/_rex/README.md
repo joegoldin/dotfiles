@@ -139,6 +139,15 @@ The documented Rex Lua API does not expose Ghostty's exact 95% opacity, 4-pixel
 padding, 1-GB scrollback limit, font-feature list, or cursor/mouse options. Those
 are not represented by invented settings.
 
+## Global shortcuts
+
+On macOS, Cmd+Ctrl+R toggles Rex visibility and Cmd+Ctrl+T toggles Quick
+Terminal. Activation enables the Quick Terminal experiment and merges those
+bindings into the native app’s shortcut store, not the server’s `init.lua`.
+Other saved shortcuts are preserved. If another Rex action already uses one
+of those chords, clear it in Rex Settings before switching. Cmd+Ctrl+T takes
+precedence over Finder’s Add to Sidebar shortcut while Rex is running.
+
 ### Linux GUI
 
 Elphael additionally includes `den.aspects.rex-linux`. It installs the
@@ -148,7 +157,9 @@ Update the Nix input rather than using an in-app installer. Rune's workspace
 state under `~/.config/rex-rune` is client-owned and not replaced on switch.
 The client adds no separate server service; server lifetime still belongs to
 the shared Rex aspect. Other Linux hosts receive the CLI/server configuration,
-not this GUI aspect. Torrent keeps its native Mac app.
+not this GUI aspect. On Elphael, Plasma binds Meta+Ctrl+R to launch Rex Rune;
+it does not toggle or raise an existing window. Rune has no Quick Terminal,
+so Meta+Ctrl+T is not bound.
 
 ## Verify after switching
 
@@ -163,7 +174,11 @@ rex config check
 rex hosts --json
 ```
 
-From Torrent, use the SSH address directly:
+On Torrent, `rex --autostart=false hosts --json` should list `elphael`,
+`erdtree`, and `rennala` with `source` pointing to `dotfiles.lua`. Torrent is
+the local connection, and other machines are not opted into the list. A
+manually added host can still appear alongside its managed counterpart. To
+check SSH independently of the host list:
 
 ```fish
 rex -S ssh://elphael ls --json
