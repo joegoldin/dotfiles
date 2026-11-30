@@ -101,7 +101,6 @@ in
           "sublime-merge"
           "sublime-text"
           "typora"
-          "zed"
           "zoom"
         ];
       };

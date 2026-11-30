@@ -270,16 +270,12 @@
     };
     # Ghostty terminal
     ghostty.url = "github:ghostty-org/ghostty";
-    # Zed editor (built from source via flake)
-    zed-editor = {
-      url = "github:zed-industries/zed";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Zed nix extension (fork with language injection for script bodies)
-    zed-nix-ext = {
-      url = "github:joegoldin/zed-extensions-nix";
+    # Gram publishes source, not a flake. Keep the editor and its extension builders pinned separately.
+    gram = {
+      url = "git+https://codeberg.org/GramEditor/gram?ref=main&shallow=1";
       flake = false;
     };
+    gram-extensions.url = "git+https://codeberg.org/niklaskorz/nix-gram-extensions?ref=main&shallow=1";
     # KDE configuration
     plasma-manager = {
       url = "github:nix-community/plasma-manager";

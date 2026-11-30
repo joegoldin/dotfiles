@@ -44,7 +44,7 @@ in
       den.aspects.linux-workstation-packages
       den.aspects.ghostty
       den.aspects.kicad
-      den.aspects.zed
+      den.aspects.gram
       den.aspects.default-apps
     ];
 

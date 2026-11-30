@@ -11,7 +11,7 @@
     #
     ##########################################################################
 
-    environment.variables.EDITOR = "zed";
+    environment.variables.EDITOR = "gram --wait";
 
     # Mac App Store apps configuration
     # Homebrew packages and configuration are managed in homebrew.nix

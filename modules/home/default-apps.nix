@@ -8,7 +8,7 @@
         defaultApplications =
           let
             browser = "zen.desktop";
-            editor = "dev.zed.Zed-Nightly.desktop";
+            editor = "app.liten.Gram.desktop";
             fileManager = "org.kde.dolphin.desktop";
             imageViewer = "org.kde.gwenview.desktop";
             videoPlayer = "mpv.desktop";

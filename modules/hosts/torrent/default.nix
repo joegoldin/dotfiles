@@ -24,7 +24,7 @@ in
       # home features (projected onto users via the host-aspects battery)
       den.aspects.home-baseline
       den.aspects.local-ssh
-      den.aspects.zed
+      den.aspects.gram
       den.aspects.zen
       den.aspects.workstation-packages
     ];

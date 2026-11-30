@@ -1,0 +1,62 @@
+{
+  "csv": {
+    "repository": "https://github.com/huacnlee/zed-csv",
+    "rev": "8d3c12917161220b5738bbdacd51ec247013abe3"
+  },
+  "dockerfile": {
+    "repository": "https://github.com/zed-extensions/dockerfile",
+    "rev": "b7654306705893d3617565443e1156ff956aacbe"
+  },
+  "elisp": {
+    "repository": "https://github.com/JosephTLyons/zed-elisp",
+    "rev": "c9503d449ba19cff82620c19ba247108d0bac50c"
+  },
+  "elixir": {
+    "repository": "https://github.com/zed-extensions/elixir",
+    "rev": "f02229c005cfee90f54be99ec1943d455049668e"
+  },
+  "fish": {
+    "repository": "https://github.com/hasit/zed-fish",
+    "rev": "2f68a1daf7d32a34603d31c1257f97e5db92e265"
+  },
+  "groovy": {
+    "repository": "https://github.com/valentinegb/zed-groovy",
+    "rev": "5ab55ac07c93cc32dc4ed6f8917ba8d497a35c9a"
+  },
+  "java": {
+    "repository": "https://github.com/zed-extensions/java",
+    "rev": "2facaa7c4038d0b2dc8204e4b44b7a7c81405564"
+  },
+  "just": {
+    "repository": "https://github.com/jackTabsCode/zed-just",
+    "rev": "e14f689c9b7fe06bc3c25cda07b590f28482d5f1"
+  },
+  "kotlin": {
+    "repository": "https://github.com/zed-extensions/kotlin",
+    "rev": "768549d54558aab1f3998f2c2254818c92a5a07f"
+  },
+  "latex": {
+    "repository": "https://github.com/rzukic/zed-latex",
+    "rev": "e7d957b3bb603cc24683e3af2c262a4ec1c88d56"
+  },
+  "neocmake": {
+    "repository": "https://github.com/k0tran/zed_neocmake",
+    "rev": "a219bbc9d700a4c00dbc53bf7c112ec57c3ad124"
+  },
+  "powershell": {
+    "repository": "https://github.com/zed-extensions/powershell",
+    "rev": "b1afdfe153d99686c34c4db20d8472340b789ca1"
+  },
+  "python-requirements": {
+    "repository": "https://github.com/dargor/zed-python-requirements",
+    "rev": "8216e06e89a6c5e3f824d9902aec4f40ee2c204b"
+  },
+  "rainbow-csv": {
+    "repository": "https://github.com/weartist/zed-rainbow-csv",
+    "rev": "a9da93c89128a4e1f2b5afe2816d60e1baaabdcd"
+  },
+  "ruby": {
+    "repository": "https://github.com/zed-extensions/ruby",
+    "rev": "13ebcebfad082ec3942ea23952d6a97437ee11a9"
+  }
+}

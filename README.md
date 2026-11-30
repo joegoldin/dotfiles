@@ -105,6 +105,7 @@ Python environment keeps its existing CPU-only Torch policy.
 ## Subsystem guides
 
 - [Den and flake-parts module conventions](modules/flake/README.md)
+- [Gram: editor settings, extension inventory, and migration from Zed](modules/home/_gram/README.md)
 - [Rex: SSH access, server lifetime, and GUI configuration](modules/home/_rex/README.md)
 - [Script builder and `bins`](modules/home/bin/README.md)
 - [Disposable microVMs](modules/_data/microvm/README.md)

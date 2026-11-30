@@ -30,7 +30,7 @@ in
       den.aspects.linux-workstation-packages
       den.aspects.zen
       den.aspects.plasma
-      den.aspects.zed
+      den.aspects.gram
       den.aspects.ghostty
     ];
 

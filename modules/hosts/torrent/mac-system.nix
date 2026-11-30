@@ -77,7 +77,7 @@ in
               "/Applications/Roon.app"
               "/System/Applications/Photos.app"
               "/System/Applications/VoiceMemos.app"
-              "/Applications/Zed.app"
+              "/Users/${username}/Applications/Home Manager Apps/Gram.app"
               (import ../../home/_rex/darwin-app.nix).app
               "/Applications/Xcode.app"
               "/Applications/Android Studio.app"

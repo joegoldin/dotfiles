@@ -39,7 +39,7 @@ let
     files = "file://${pkgs.kdePackages.dolphin}/share/applications/org.kde.dolphin.desktop";
     zen = "applications:zen.desktop";
     rex = "applications:dev.shuv.rex-rune.desktop";
-    zed = "applications:dev.zed.Zed-Nightly.desktop";
+    gram = "applications:app.liten.Gram.desktop";
     punktfunk = "applications:punktfunk-office-pc.desktop";
     discord = "applications:discord.desktop";
     steam = "applications:steam.desktop";
@@ -140,7 +140,7 @@ in
           apps.files
           apps.zen
           apps.rex
-          apps.zed
+          apps.gram
           apps.discord
           apps.steam
           apps.punktfunk
