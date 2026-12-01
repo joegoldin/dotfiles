@@ -63,10 +63,17 @@
         }
         // lib.optionalAttrs isLinux { DOTNET_ROOT = "${dotnet}/share/dotnet"; };
         file = extensionFiles;
-        activation.gramConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          ${sync "settings" settings}
-          ${sync "keymap" (import ./_gram/keymap.nix)}
-        '';
+        activation = {
+          gramConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            ${sync "settings" settings}
+            ${sync "keymap" (import ./_gram/keymap.nix)}
+          '';
+          gramDefaultEditor = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+            lib.hm.dag.entryAfter [ "linkGeneration" "trampolineApps" ] ''
+              run /usr/bin/osascript -l JavaScript ${./_gram/default-editor.js}
+            ''
+          );
+        };
       };
     };
 }
