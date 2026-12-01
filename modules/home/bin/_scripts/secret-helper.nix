@@ -56,6 +56,9 @@
       echo "Create it with a line like: IDENTITY_CMD='cat ~/.ssh/id_ed25519'"
       exit 1
     fi
+    SECRETS_DIR=$(cd -- "$SECRETS_DIR" && pwd -P)
+    # Keep agenix and the helper's managed-secret commands on the same rules file.
+    export AGENIX_RULES="$SECRETS_DIR/secrets.nix"
     source "$SECRETS_DIR/identity.sh"
 
     usage() {
