@@ -4,6 +4,8 @@
     "flake": "github:joegoldin/dotfiles/main",
     "description": "Build dotfiles from main",
     "enabled": 1,
+    "enableemail": false,
+    "emailoverride": "",
     "checkinterval": 300,
     "keepnr": 2,
     "inputs": {}
