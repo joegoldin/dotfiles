@@ -199,7 +199,6 @@
       },
       "original": {
         "owner": "joegoldin",
-        "ref": "main",
         "repo": "audiomemo",
         "type": "github"
       }
@@ -792,7 +791,6 @@
       },
       "original": {
         "owner": "joegoldin",
-        "ref": "main",
         "repo": "dotfiles-secrets",
         "type": "github"
       }
@@ -2833,7 +2831,6 @@
       },
       "original": {
         "owner": "joegoldin",
-        "ref": "main",
         "repo": "pam-watchid",
         "type": "github"
       }
@@ -2855,7 +2852,6 @@
       },
       "original": {
         "owner": "joegoldin",
-        "ref": "main",
         "repo": "pi-manager-agent",
         "type": "github"
       }
@@ -3811,7 +3807,6 @@
       },
       "original": {
         "owner": "joegoldin",
-        "ref": "dev",
         "repo": "zen-bonsai-browser",
         "type": "github"
       }

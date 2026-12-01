@@ -35,7 +35,7 @@
       flake = false;
     };
 
-    # Zen Bonsai (the Zen fork) built from source via buildMozillaMach. Points at its `dev`,
+    # Zen Bonsai (the Zen fork) built from source via buildMozillaMach. Tracks the default branch (`dev`),
     # which is now the product branch: upstream Zen plus the tree-style-tabs
     # work that upstream declined, merged in rather than staged on a generated
     # branch. (This used to track `nightly`, rebuilt by a GitHub Action; that
@@ -44,7 +44,7 @@
     # (matched to the fork's Firefox version) rather than following ours, so a
     # system nixpkgs bump can't drift the Firefox base out from under
     # buildMozillaMach's patches.
-    zen-src.url = "github:joegoldin/zen-bonsai-browser/dev";
+    zen-src.url = "github:joegoldin/zen-bonsai-browser";
 
     # Community-maintained home-manager module for Zen Browser (profiles,
     # policies, containers, search, sine mods, … via the same
@@ -83,7 +83,7 @@
     };
     # Follow the hardened fork's main; flake.lock pins the build revision.
     pam-watchid-src = {
-      url = "github:joegoldin/pam-watchid/main";
+      url = "github:joegoldin/pam-watchid";
       flake = false;
     };
     # jovian (Steam Deck)
@@ -109,14 +109,14 @@
     # secrets (domains, encrypted age files, etc.); private GitHub repo;
     # bump with `nix flake update dotfiles-secrets`
     dotfiles-secrets = {
-      url = "github:joegoldin/dotfiles-secrets/main";
+      url = "github:joegoldin/dotfiles-secrets";
       flake = false;
     };
 
     # ── My repos ─────────────────────────────────────────────────────────────
     # recording + transcription CLI
     audiomemo = {
-      url = "github:joegoldin/audiomemo/main";
+      url = "github:joegoldin/audiomemo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # CIT200 desk phone; reactive dataflow engine
@@ -278,7 +278,7 @@
 
     # Track merged application source; host policy keeps acceptance dispatch disabled.
     pi-manager-agent = {
-      url = "github:joegoldin/pi-manager-agent/main";
+      url = "github:joegoldin/pi-manager-agent";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
