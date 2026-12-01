@@ -1,0 +1,13 @@
+{
+  "dotfiles": {
+    "displayname": "Dotfiles",
+    "description": "Linux system builds",
+    "enabled": true,
+    "visible": true,
+    "declarative": {
+      "type": "git",
+      "value": "https://github.com/joegoldin/dotfiles.git main",
+      "file": ".hydra/jobsets.json"
+    }
+  }
+}

@@ -784,6 +784,13 @@ nix-gc-fast mode="preview":
       *) echo "Usage: just nix-gc-fast [preview|collect]" >&2; exit 1 ;;
     esac
 
+# Register the projects declared in the Hydra project registry.
+hydra-projects user="joe":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    url=${HYDRA_URL:-$(just _secret-domain hydraUrl)}
+    python3 modules/hosts/erdtree/_hydra/apply-projects.py .hydra/projects.json "$url" {{ quote(user) }}
+
 # ── Private helpers ────────────────────────────────────────────────────────
 
 # Read a value from the dotfiles-secrets input's domains.nix

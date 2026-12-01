@@ -4,6 +4,8 @@ let
   caches = import ../../_lib/ci-caches.nix inputs;
   keys = import "${dotfiles-secrets}/keys.nix";
   domains = import "${dotfiles-secrets}/domains.nix";
+  githubConfig = "${dotfiles-secrets}/hydra-github-nix.conf.age";
+  managedGitHubConfig = builtins.pathExists githubConfig;
 in
 {
   den.aspects.erdtree.nixos =
@@ -24,6 +26,7 @@ in
         "recursive-nix"
       ];
       loopback = "127.0.0.1";
+      tokenReader = builtins.readFile ./_hydra/github-token.sh;
     in
     {
       # Keep the existing cache signing identity and the pre-authorized ARM
@@ -36,6 +39,11 @@ in
         hydra-arm-builder-key = {
           file = "${dotfiles-secrets}/garnix-remote-builder-ssh.age";
           owner = "hydra-queue-runner";
+        };
+        hydra-github-nix-config = lib.mkIf managedGitHubConfig {
+          file = githubConfig;
+          owner = "hydra";
+          mode = "0400";
         };
       };
 
@@ -93,9 +101,60 @@ in
           unit = "hydra-server";
         };
 
-        # Provision this file on the host with a narrowly scoped read token for
-        # private flake inputs. The queue runner and builds don't get the token.
-        hydra-evaluator.environment.NIX_USER_CONF_FILES = "/var/lib/hydra/github-nix.conf";
+        # Hydra uses Nix for flake inputs and Git for declarative project specs.
+        # The evaluator reads the credential, but the queue runner and builders do not.
+        hydra-evaluator = {
+          restartTriggers = lib.optional managedGitHubConfig githubConfig;
+          environment = {
+            # Keep existing hand-provisioned credentials until the encrypted file is pinned.
+            NIX_USER_CONF_FILES =
+              if managedGitHubConfig then
+                config.age.secrets.hydra-github-nix-config.path
+              else
+                "/var/lib/hydra/github-nix.conf";
+            GIT_TERMINAL_PROMPT = "0";
+            GIT_CONFIG_GLOBAL = pkgs.writeText "hydra-evaluator-gitconfig" ''
+              [credential "https://github.com"]
+                helper =
+                helper = ${
+                  pkgs.writeShellScript "hydra-github-credential" (
+                    tokenReader + builtins.readFile ./_hydra/github-credential.sh
+                  )
+                }
+            '';
+          };
+        };
+        hydra-notify = lib.mkIf managedGitHubConfig {
+          restartTriggers = [ githubConfig ];
+          environment.HYDRA_CONFIG = lib.mkForce "/run/hydra-github-status/hydra.conf";
+          serviceConfig = {
+            # Upstream shares the queue runner's UID. Keep the PAT off that account.
+            User = lib.mkForce "hydra";
+            RuntimeDirectory = "hydra-github-status";
+            RuntimeDirectoryMode = "0700";
+            LoadCredential = "github-nix.conf:${config.age.secrets.hydra-github-nix-config.path}";
+          };
+          preStart = ''
+            ${tokenReader}
+            if ! token=$(read_github_token "$CREDENTIALS_DIRECTORY/github-nix.conf"); then
+              echo 'Hydra GitHub status: no GitHub token in credential file' >&2
+              exit 1
+            fi
+            umask 077
+            {
+              cat /var/lib/hydra/hydra.conf
+              cat <<'EOF'
+
+            <githubstatus>
+              jobs = dotfiles:main:[^:]+
+              useShortContext = 1
+              excludeBuildFromContext = 1
+            EOF
+              printf '  authorization = Bearer %s\n' "$token"
+              printf '</githubstatus>\n'
+            } > "$HYDRA_CONFIG"
+          '';
+        };
         hydra-queue-runner = {
           restartTriggers = [ config.age.secrets.attic-netrc.file ];
           serviceConfig.LoadCredential = "celler-netrc:${caches.cellerNetrc}";

@@ -1,0 +1,11 @@
+{
+  "main": {
+    "type": 1,
+    "flake": "github:joegoldin/dotfiles/main",
+    "description": "Build dotfiles from main",
+    "enabled": 1,
+    "checkinterval": 300,
+    "keepnr": 2,
+    "inputs": {}
+  }
+}
