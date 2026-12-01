@@ -23,11 +23,28 @@
           "${config.xdg.dataHome}/gram/extensions"
         else
           "${config.home.homeDirectory}/Library/Application Support/Gram/extensions";
-      settings =
-        import ./_gram/settings.nix
-        // lib.optionalAttrs isLinux {
-          lsp.roslyn.binary.env.DOTNET_ROOT = "${dotnet}/share/dotnet";
-        };
+      settings = import ./_gram/settings.nix // {
+        lsp = {
+          json-language-server.binary = {
+            path = "${pkgs.vscode-langservers-extracted}/bin/vscode-json-language-server";
+            arguments = [ "--stdio" ];
+          };
+        }
+        // lib.optionalAttrs isLinux { roslyn.binary.env.DOTNET_ROOT = "${dotnet}/share/dotnet"; };
+      };
+      sync =
+        name: value:
+        let
+          args = [
+            "${pkgs.nodejs}/bin/node"
+            ./_gram/sync-jsonc.cjs
+            (pkgs.callPackage ./_gram/jsonc-parser.nix { })
+            (pkgs.writeText "gram-${name}.json" (builtins.toJSON value))
+            "${config.xdg.configHome}/gram/${name}.jsonc"
+            "${config.xdg.stateHome}/gram/dotfiles/${name}.json"
+          ];
+        in
+        "run ${lib.escapeShellArgs (map toString args)}";
       # Link individual extensions; Gram's own installs must remain writable.
       extensionFiles = lib.mapAttrs' (
         id: package:
@@ -46,10 +63,10 @@
         }
         // lib.optionalAttrs isLinux { DOTNET_ROOT = "${dotnet}/share/dotnet"; };
         file = extensionFiles;
-      };
-      xdg.configFile = {
-        "gram/settings.jsonc".text = builtins.toJSON settings;
-        "gram/keymap.jsonc".text = builtins.toJSON (import ./_gram/keymap.nix);
+        activation.gramConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+          ${sync "settings" settings}
+          ${sync "keymap" (import ./_gram/keymap.nix)}
+        '';
       };
     };
 }

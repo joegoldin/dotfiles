@@ -26,6 +26,13 @@
     show = "auto";
   };
 
+  tabs = {
+    file_icons = true;
+    show_diagnostics = "errors";
+  };
+  preview_tabs.enable_preview_from_file_finder = true;
+  double_click_in_multibuffer = "open";
+  autosave = "on_window_change";
   format_on_save = "on";
   hover_popover_delay = 750;
   auto_indent_on_paste = true;
