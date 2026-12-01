@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import getpass
 import http.cookiejar
 import json
@@ -50,13 +51,24 @@ def apply_projects(base_url, username, password, projects):
 
 
 def main():
-    if len(sys.argv) != 4 or not sys.stdin.isatty():
-        sys.exit("usage (in a terminal): apply-projects.py REGISTRY HYDRA_URL USERNAME")
-    _, registry_path, base_url, username = sys.argv
+    parser = argparse.ArgumentParser()
+    parser.add_argument("registry", type=Path)
+    parser.add_argument("url")
+    parser.add_argument("username")
+    parser.add_argument("--password-stdin", action="store_true")
+    args = parser.parse_args()
+    if not args.password_stdin and not sys.stdin.isatty():
+        parser.error("use a terminal for the password prompt or pass --password-stdin")
     try:
-        with Path(registry_path).open() as registry:
+        with args.registry.open() as registry:
             projects = json.load(registry)
-        apply_projects(base_url, username, getpass.getpass("Hydra password: "), projects)
+        if args.password_stdin:
+            password = sys.stdin.read().removesuffix("\n")
+        else:
+            password = getpass.getpass("Hydra password: ")
+        if not password or "\n" in password:
+            raise ValueError("expected one non-empty line for the Hydra password")
+        apply_projects(args.url, args.username, password, projects)
     except (OSError, ValueError) as error:
         sys.exit(str(error))
 

@@ -788,15 +788,33 @@ nix-gc-fast mode="preview":
 hydra-projects user="joe":
     #!/usr/bin/env bash
     set -euo pipefail
-    url=${HYDRA_URL:-$(just _secret-domain hydraUrl)}
-    python3 modules/hosts/erdtree/_hydra/apply-projects.py .hydra/projects.json "$url" {{ quote(user) }}
+    url=$(just _secret-domain hydraUrl)
+    user={{ quote(user) }}
+    args=(modules/hosts/erdtree/_hydra/apply-projects.py .hydra/projects.json "$url" "$user")
+    if [[ "$user" == joe && -f "${DOTFILES_SECRETS:-$HOME/dotfiles-secrets}/hydra-admin-password.age" ]]; then
+      # secret-helper prints a confirmation on stdout; send only decrypted bytes to Python.
+      secret-helper decrypt hydra-admin-password /dev/fd/3 3>&1 >/dev/null |
+        python3 "${args[@]}" --password-stdin
+    else
+      python3 "${args[@]}"
+    fi
 
 # ── Private helpers ────────────────────────────────────────────────────────
 
 # Read a value from the dotfiles-secrets input's domains.nix
 [private]
 _secret-domain key:
-    @NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix eval --raw --impure --expr '(import "${(builtins.getFlake (toString ./.)).inputs.dotfiles-secrets}/domains.nix").{{ key }}'
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export DOTFILES_DOMAIN_KEY={{ quote(key) }}
+    export NIX_CONFIG="access-tokens = github.com=$(gh auth token)"
+    # Resolve the pinned input without opening the checkout through libgit2.
+    nix eval --raw --impure --expr '
+      let
+        lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+        node = lock.nodes.${lock.nodes.${lock.root}.inputs.dotfiles-secrets}.locked;
+        secrets = builtins.fetchTree { inherit (node) type owner repo rev narHash; };
+      in (import "${secrets.outPath}/domains.nix").${builtins.getEnv "DOTFILES_DOMAIN_KEY"}'
 
 # Per-machine build durations, kept local (gitignored). Predictions are
 # per-host and read straight from this file; nothing to sync anywhere.
