@@ -783,11 +783,11 @@
     "dotfiles-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796157651,
-        "narHash": "sha256-JUTaTi+vBDGOBztNyQwN6YQmHf0gOouE7MooYO3dAM0=",
+        "lastModified": 1796160211,
+        "narHash": "sha256-aKcmcgfz8CE+gQAya/yrp6bCBSds+JdvNHnHx051qUc=",
         "owner": "joegoldin",
         "repo": "dotfiles-secrets",
-        "rev": "43922b714eed0fadeb47a749298b6f9fd301229b",
+        "rev": "1c95e8c6200aea74f58a4fb1ce154da77cb8dde6",
         "type": "github"
       },
       "original": {
