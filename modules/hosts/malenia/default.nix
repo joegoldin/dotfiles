@@ -21,6 +21,7 @@ in
       den.aspects.bin
       den.aspects.plasma
       den.aspects.default-apps
+      den.aspects.gram
       den.aspects.zen
     ];
 

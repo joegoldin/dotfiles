@@ -1,4 +1,4 @@
-# Gram on Torrent, Elphael and Volcano Manor
+# Gram on Torrent, Elphael, Volcano Manor and Malenia
 
 `flake.lock` pins Codeberg’s [`main`](https://codeberg.org/GramEditor/gram/src/branch/main), not a release binary. Gram has no root flake. `package.nix` uses the pinned `nixpkgs-unstable` build recipe with Gram’s own source, version and vendored Rust dependencies. To update, run `nix flake update gram`; if the Cargo lock changes, recalculate the `fetchCargoVendor` hash and build on both platforms. The Mac package supplies the CLI and `Gram.app`; Linux uses `app.liten.Gram.desktop`.
 
@@ -8,6 +8,7 @@ Torrent uses Homebrew `cleanup = "none"`. Removing Zed from the cask list does n
 
 - Home Manager installs writable `~/.config/gram/settings.jsonc` and `keymap.jsonc`. Edit either in Gram. On switch, a setting changed or removed in Nix wins over an edit to the same setting in Gram. Other UI edits survive. Arrays (including the ordered keymap) are replaced as a unit only when Nix changes them. The last Nix defaults are stored under `$XDG_STATE_HOME/gram/dotfiles` (normally `~/.local/state/gram/dotfiles`). Remove a live file and switch to regenerate it from Nix. This configuration doesn't migrate or delete personal Zed databases, sessions or project `.zed` directories. Gram reads project settings from `.gram/settings.jsonc`.
 - On macOS, Home Manager sets Gram as the Finder default for plain text, JSON/JSONC, YAML, XML, and the source and config types that commonly open in Xcode. Xcode projects, workspaces, and IDE-specific formats keep their own associations.
+- On Linux desktops, Home Manager sets Gram as the default for text, source, and structured data files, including JSONC, Nix, and Swift. Browser, PDF, and media defaults are unchanged.
 - Startup uses Gram’s default Launchpad unless you change it in the UI. The JSON language server comes from Nix; opening settings does not require allowing binary downloads.
 - VS Code keys, double Shift for files, double Cmd+Q to quit, the terminal toggle, Shift+Enter and Ctrl+S carry over. Tab is left to ordinary completion. `gram --wait` is the editor command.
 - TX02 Nerd Font Mono stays at 15 for buffers, with contextual alternates; the UI stays at 16. The terminal uses TX02. The editor follows the system between One Light and Gruvbox Dark; Catppuccin Mocha **icons** come from the icon extension, not the built-in color theme.

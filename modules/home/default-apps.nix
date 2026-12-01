@@ -8,7 +8,6 @@
         defaultApplications =
           let
             browser = "zen.desktop";
-            editor = "app.liten.Gram.desktop";
             fileManager = "org.kde.dolphin.desktop";
             imageViewer = "org.kde.gwenview.desktop";
             videoPlayer = "mpv.desktop";
@@ -23,28 +22,6 @@
             "x-scheme-handler/unknown" = browser;
             "text/html" = browser;
             "application/xhtml+xml" = browser;
-
-            # Editor - code and text files
-            "text/plain" = editor;
-            "text/markdown" = editor;
-            "text/x-csrc" = editor;
-            "text/x-chdr" = editor;
-            "text/x-c++src" = editor;
-            "text/x-c++hdr" = editor;
-            "text/x-java" = editor;
-            "text/x-python" = editor;
-            "text/x-script.python" = editor;
-            "text/x-ruby" = editor;
-            "text/x-shellscript" = editor;
-            "text/x-sql" = editor;
-            "text/css" = editor;
-            "text/xml" = editor;
-            "application/json" = editor;
-            "application/x-yaml" = editor;
-            "application/toml" = editor;
-            "application/xml" = editor;
-            "application/javascript" = editor;
-            "application/x-shellscript" = editor;
 
             # Images
             "image/png" = imageViewer;
@@ -100,20 +77,6 @@
           "audio/x-aiff" = "org.kde.elisa.desktop";
           "application/ogg" = "org.kde.elisa.desktop";
 
-          # Prevent Kate from claiming text/code types
-          "text/plain" = "org.kde.kate.desktop";
-          "text/markdown" = "org.kde.kate.desktop";
-          "text/x-csrc" = "org.kde.kate.desktop";
-          "text/x-c++src" = "org.kde.kate.desktop";
-          "text/x-python" = "org.kde.kate.desktop";
-          "text/x-java" = "org.kde.kate.desktop";
-          "text/x-shellscript" = "org.kde.kate.desktop";
-          "text/css" = "org.kde.kate.desktop";
-          "text/xml" = "org.kde.kate.desktop";
-          "application/json" = "org.kde.kate.desktop";
-          "application/xml" = "org.kde.kate.desktop";
-          "application/javascript" = "org.kde.kate.desktop";
-          "application/x-shellscript" = "org.kde.kate.desktop";
         };
       };
     };

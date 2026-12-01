@@ -13,6 +13,7 @@
         src = inputs.gram;
       };
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
+      linuxDefaults = import ./_gram/linux-defaults.nix { inherit lib pkgs; };
       dotnet = pkgs.unstable.dotnet-sdk_10;
       extensions = import ./_gram/extensions.nix {
         inherit lib;
@@ -55,8 +56,15 @@
       ) extensions;
     in
     {
+      xdg.mimeApps = lib.mkIf isLinux linuxDefaults.mimeApps;
       home = {
-        packages = [ gram ] ++ lib.optional isLinux dotnet;
+        packages = [
+          gram
+        ]
+        ++ lib.optionals isLinux [
+          dotnet
+          linuxDefaults.mimePackage
+        ];
         sessionVariables = {
           EDITOR = "gram --wait";
           VISUAL = "gram --wait";
