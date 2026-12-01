@@ -165,7 +165,7 @@ in
 
         # Keep encrypted-root writes and build memory from starving other work.
         nix-daemon.serviceConfig = {
-          CPUQuota = "1600%";
+          CPUQuota = "2000%";
           IOWriteBandwidthMax = "/dev/mapper/cryptroot 41943040";
           MemoryHigh = "115G";
           MemoryMax = "125G";
