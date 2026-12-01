@@ -2038,26 +2038,6 @@
         "type": "github"
       }
     },
-    "ncro": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794839722,
-        "narHash": "sha256-GCzOJ0BG5VZQX129Q8MXXDBHAihfceV62AjL3JhVdaA=",
-        "owner": "manic-systems",
-        "repo": "ncro",
-        "rev": "f4f0f1e47388edb04fe5a31193c6f475b9662be6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "manic-systems",
-        "repo": "ncro",
-        "type": "github"
-      }
-    },
     "nix": {
       "inputs": {
         "flake-compat": [
@@ -3163,7 +3143,6 @@
         "llm-agents": "llm-agents",
         "mcps": "mcps",
         "microvm-nix": "microvm-nix",
-        "ncro": "ncro",
         "nix-darwin": "nix-darwin_2",
         "nix-flatpak": "nix-flatpak",
         "nix-homebrew": "nix-homebrew",

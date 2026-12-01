@@ -17,7 +17,6 @@ in
       den.aspects.owly
       # Temporarily omitted to skip the PyTorch/AOTriton build.
       # den.aspects.vllm
-      den.aspects.ncro
       den.aspects.dynamic-derivations
       # system features
       den.aspects.binary-caches
