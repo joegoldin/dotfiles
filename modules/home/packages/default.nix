@@ -91,14 +91,14 @@
           cachix
           unstable.devenv
           nil
-          nix
           nix-output-monitor # nom: pretty nix build progress with percentage
           nix-your-shell
           nixd
           nixfmt
           statix
           treefmt
-        ];
+        ]
+        ++ lib.optional (!stdenv.hostPlatform.isDarwin) nix; # nix-darwin supplies the CLI
 
         containers = [
           helm-docs

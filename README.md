@@ -12,7 +12,8 @@ Den's current aspect-oriented model; see the
 - `just boot` installs it as the next boot generation (NixOS only).
 - `just switch` activates it now.
 
-These commands use nh. On macOS they select `torrent`. On Linux, the
+These commands use nh with the current checkout (`.`). On macOS they
+select `torrent`. On Linux, the
 [Justfile](Justfile) recognizes selected hostnames, selects `farum-azula` on
 all aarch64 machines, and otherwise falls back to `elphael`. Check the target
 before using them on other hosts; for an explicit build-only target, use:
@@ -21,8 +22,9 @@ before using them on other hosts; for an explicit build-only target, use:
 nix build --no-link .#nixosConfigurations.rennala.config.system.build.toplevel
 ```
 
-**The `build-to-*` recipes switch remote systems.** Their `--local` argument
-changes where the build runs, not whether activation happens. The `deploy-*`
+**The `build-to-*` recipes switch remote systems** using the current checkout.
+Their `--local` argument changes where the build runs, not whether activation
+happens. The `deploy-*`
 recipes are first-install operations using nixos-anywhere and disko; inspect
 the target disk configuration and verify backups before using them.
 

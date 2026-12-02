@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   # Upstream nix.fish appends ~/.nix-defexpr/channels to $NIX_PATH unconditionally,
   # which produces a warning on every nix invocation when channels are disabled.
@@ -17,6 +17,20 @@ let
       --replace-fail \
         'contains $channels $NIX_PATH || set --global --export --append NIX_PATH $channels' \
         'test -e $channels; and not contains $channels $NIX_PATH; and set --global --export --append NIX_PATH $channels'
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+      # nix-darwin updates the system Nix, not the installer profile. Drop
+      # the old directory even when a parent shell has already added it.
+      substituteInPlace $out/conf.d/nix.fish \
+        --replace-fail \
+          'fish_add_path --global --append $packages/bin $profile/bin $default/bin' \
+          'if test -x /run/current-system/sw/bin/nix
+              set --global fish_user_paths (string match --invert -- "$default/bin" $fish_user_paths)
+              set --global --export PATH (string match --invert -- "$default/bin" $PATH)
+              fish_add_path --global --append $packages/bin $profile/bin
+          else
+              fish_add_path --global --append $packages/bin $profile/bin $default/bin
+          end'
+    ''}
   '';
 
   # grc.fish echoes "You need to install grc!" to stdout whenever `grc` isn't on

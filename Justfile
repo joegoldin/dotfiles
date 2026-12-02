@@ -132,8 +132,6 @@ build-to-farum-azula local="":
     FARUM_AZULA_DOMAIN=$(just _secret-domain farumAzulaDomain)
     SSH_USER=$(just _secret-domain sshUser)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
-    # Deploy the default branch without opening the local Git worktree through libgit2.
-    flake='git+ssh://git@github.com/joegoldin/dotfiles.git'
     # Default: build on the box (--build-host = target). --local: build here —
     # OMIT --build-host so nh builds in-process on the Mac
     # (aarch64-linux offloads to virby, HVF-accelerated), then copies the result
@@ -142,7 +140,7 @@ build-to-farum-azula local="":
     if [ {{ quote(local) }} = "--local" ]; then
       BUILD_HOST=()
     fi
-    nh os switch "$flake" -H farum-azula \
+    nh os switch . -H farum-azula \
       --target-host "$SSH_USER@$FARUM_AZULA_DOMAIN" \
       "${BUILD_HOST[@]}" \
       --elevation-strategy passwordless --accept-flake-config

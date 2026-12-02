@@ -10,7 +10,7 @@ _: {
         enable = true;
         inherit ((import ./_init.nix { inherit pkgs; })) interactiveShellInit;
         functions = import ./_functions.nix;
-        inherit ((import ./_plugins.nix { inherit pkgs; })) plugins;
+        inherit ((import ./_plugins.nix { inherit lib pkgs; })) plugins;
         inherit ((import ./_aliases.nix { inherit lib pkgs; }))
           shellAbbrs
           shellAliases
