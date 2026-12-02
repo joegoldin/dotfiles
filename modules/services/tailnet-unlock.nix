@@ -117,7 +117,6 @@ in
               { "/var/lib/tailscale/tailscaled.state" = stateFile; };
           services.resolved.enable = true;
           systemd = {
-            enable = true;
             contents."/etc/motd".text = ''
 
               ${host}: encrypted root is LOCKED.

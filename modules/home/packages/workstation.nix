@@ -95,14 +95,13 @@
           chromedriver
           unstable.gws # Google Workspace CLI (calendar, drive, docs, sheets, slides)
           profanity
-          silver-searcher # the_silver_searcher
+          silver-searcher-ng # ag
           tailspin
           visidata
         ];
 
         gui = [
           mpv
-          pidgin
           scrcpy
         ];
       };

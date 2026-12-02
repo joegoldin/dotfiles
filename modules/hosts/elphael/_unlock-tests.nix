@@ -8,8 +8,8 @@ let
   sshConfig = initrd.systemd.contents."/etc/ssh/sshd_config".text;
 in
 lib.runTests {
-  testSystemdInitrd = {
-    expr = initrd.systemd.enable && initrd.network.enable;
+  testNetworkedInitrd = {
+    expr = initrd.enable && initrd.network.enable;
     expected = true;
   };
   testLoopbackOnlySSH = {
