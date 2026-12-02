@@ -23,7 +23,7 @@
     };
 
     # ── Nixpkgs ─────────────────────────────────────────────────────────────
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     # You can access packages and modules from different nixpkgs revs
     # at the same time. Here's an working example:
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
@@ -73,12 +73,12 @@
 
     # ── Core framework ─────────────────────────────────────────────────────
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # darwin
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Follow the hardened fork's main; flake.lock pins the build revision.
@@ -93,7 +93,7 @@
     };
     # NixOS on Raspberry Pi: kernel, firmware, bootloader, sd-image, optimized
     # vendor packages (libcamera, ffmpeg). Tracks develop; follows our nixpkgs
-    # so the Pi builds on nixos-26.05 (its cachix kernel won't match, so the
+    # so the Pi builds on the same NixOS release (its cachix kernel won't match, so the
     # kernel builds from source — fine, built natively on the Mac via virby).
     nixos-raspberrypi = {
       url = "github:nvmd/nixos-raspberrypi/develop";
