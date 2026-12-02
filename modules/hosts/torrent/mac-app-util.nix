@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   den.aspects.torrent.darwin =
     {
       customPackages,
@@ -27,9 +26,10 @@
           { lib, ... }:
           {
             home.activation.trampolineApps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              # The launcher does not forward open-file events; Launch Services needs the real Gram bundle.
               ${customPackages.mac-app-util}/bin/mac-app-util sync-trampolines \
                 "$HOME/Applications/Home Manager Apps" \
-                "$HOME/Applications/Home Manager Trampolines"
+                "$HOME/Applications/Home Manager Trampolines" Gram.app
             '';
           }
         )

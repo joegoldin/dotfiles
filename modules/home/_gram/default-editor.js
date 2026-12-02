@@ -56,12 +56,16 @@ function setDefaults() {
     if (cocoa.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier(gram).isNil()) {
         throw new Error("Gram is not registered with Launch Services");
     }
-    // Resolve JSONC the same way Finder does rather than hardcoding a dynamic UTI.
-    const jsonc = cocoa.UTTypeCreatePreferredIdentifierForTag(
-        cocoa.kUTTagClassFilenameExtension, cocoa("jsonc"), cocoa.kUTTypeData
-    );
+    // Finder can use an installed app's type declaration or a dynamic UTI
+    // for these extensions, so resolve them on this Mac.
+    const extensionTypes = ["md", "markdown", "jsonc", "nix", "toml"].map(extension => {
+        const type = cocoa.UTTypeCreatePreferredIdentifierForTag(
+            cocoa.kUTTagClassFilenameExtension, cocoa(extension), cocoa.kUTTypeData
+        );
+        return bridge.unwrap(bridge.castRefToObject(type));
+    });
     const failures = [];
-    for (const type of types.concat(bridge.unwrap(bridge.castRefToObject(jsonc)))) {
+    for (const type of new Set(types.concat(extensionTypes))) {
         const status = cocoa.LSSetDefaultRoleHandlerForContentType(cocoa(type), allRoles, cocoa(gram));
         if (status !== 0) failures.push(`${type}: ${status}`);
     }

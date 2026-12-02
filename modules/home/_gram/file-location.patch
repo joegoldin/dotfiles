@@ -1,0 +1,23 @@
+--- a/crates/gram/src/gram/open_listener.rs
++++ b/crates/gram/src/gram/open_listener.rs
+@@ -39,2 +39,4 @@
++mod file_location;
++
+ #[derive(Default, Debug)]
+ pub struct OpenRequest {
+@@ -153,5 +155,15 @@
+     fn parse_file_path(&mut self, file: &str) {
++        if let Some((path, line, column)) = file_location::file_location(file) {
++            if let Some(path) = urlencoding::decode(path).log_err() {
++                // Use the same position syntax as the CLI.
++                self.open_paths.push(match column {
++                    Some(column) => format!("{path}:{line}:{column}"),
++                    None => format!("{path}:{line}"),
++                });
++            }
++            return;
++        }
+         if let Some(decoded) = urlencoding::decode(file).log_err() {
+             self.open_paths.push(decoded.into_owned());
+         }
+     }

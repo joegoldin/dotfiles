@@ -13,6 +13,14 @@
         src = inputs.gram;
       };
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
+      darwinApps = config.targets.darwin;
+      darwinAppDirectory =
+        if darwinApps.copyApps.enable then
+          darwinApps.copyApps.directory
+        else if darwinApps.linkApps.enable then
+          darwinApps.linkApps.directory
+        else
+          null;
       linuxDefaults = import ./_gram/linux-defaults.nix { inherit lib pkgs; };
       dotnet = pkgs.unstable.dotnet-sdk_10;
       extensions = import ./_gram/extensions.nix {
@@ -77,9 +85,20 @@
             ${sync "keymap" (import ./_gram/keymap.nix)}
           '';
           gramDefaultEditor = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
-            lib.hm.dag.entryAfter [ "linkGeneration" "trampolineApps" ] ''
-              run /usr/bin/osascript -l JavaScript ${./_gram/default-editor.js}
-            ''
+            lib.hm.dag.entryAfter
+              [
+                "linkGeneration"
+                "copyApps"
+                "trampolineApps"
+              ]
+              ''
+                ${lib.optionalString (darwinAppDirectory != null) ''
+                  # Register the real bundle before asking Launch Services to make it the handler.
+                  run /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f \
+                    "$HOME"/${lib.escapeShellArg "${darwinAppDirectory}/Gram.app"}
+                ''}
+                run /usr/bin/osascript -l JavaScript ${./_gram/default-editor.js}
+              ''
           );
         };
       };

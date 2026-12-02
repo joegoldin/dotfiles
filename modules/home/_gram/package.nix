@@ -8,9 +8,18 @@ pkgs.gram.overrideAttrs (
       inherit (final) pname version;
       hash = "sha256-kdn9Oy/T9im4sWv2Wxzqp0/kQdsE8nDrtJl6a9BDVSw=";
     };
-    # Gram embeds its Nix grammar. Add the dotfiles-specific attribute rules to
-    # its upstream queries rather than installing a second Nix language.
+    patches = (old.patches or [ ]) ++ [ ./file-location.patch ];
     postPatch = (old.postPatch or "") + ''
+      mkdir -p crates/gram/src/gram/open_listener
+      cp ${./file_location.rs} crates/gram/src/gram/open_listener/file_location.rs
+
+      # Advertise Markdown explicitly so desktop file pickers recognize Gram as a handler.
+      substituteInPlace crates/gram/resources/gram.desktop.in \
+        --replace-fail 'MimeType=text/plain;' 'MimeType=text/plain;text/markdown;'
+      substituteInPlace crates/gram/resources/info/DocumentTypes.plist \
+        --replace-fail '<string>md</string>' '<string>md</string><string>markdown</string>'
+
+      # Gram embeds its Nix grammar; extend it rather than installing a second one.
       cat ${./nix-injections.scm} >> crates/languages/src/nix/injections.scm
     '';
   }

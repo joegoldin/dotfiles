@@ -185,7 +185,7 @@ def gather_apps(src: Path):
     return sorted([*src.glob("*.app"), *src.glob("*/*.app")])
 
 
-def sync_trampolines(from_dir: str, to_dir: str):
+def sync_trampolines(from_dir: str, to_dir: str, excluded: list[str]):
     src, dst = Path(from_dir).absolute(), Path(to_dir).absolute()
     rm_rf(dst)
     # Since 25.11 nix-darwin copies .app folders directly to /Applications;
@@ -196,7 +196,8 @@ def sync_trampolines(from_dir: str, to_dir: str):
         dst.mkdir(parents=True, exist_ok=True)
     apps = gather_apps(src)
     for app in apps:
-        mktrampoline_app(app, dst / app.name)
+        if app.name not in excluded:
+            mktrampoline_app(app, dst / app.name)
     sync_dock(apps)
 
 
@@ -204,7 +205,7 @@ USAGE = """Usage:
 
     mac-app-util mktrampoline FROM.app TO.app
     mac-app-util sync-dock Foo.app Bar.app ...
-    mac-app-util sync-trampolines /my/nix/Applications /Applications/MyTrampolines/
+    mac-app-util sync-trampolines /my/nix/Applications /Applications/MyTrampolines/ [EXCLUDED.app ...]
 
 mktrampoline creates a "trampoline" application launcher that immediately
 launches another application.
@@ -213,8 +214,8 @@ sync-dock updates persistent items in your dock if any of the given apps has
 the same name.
 
 sync-trampolines syncs an entire directory of *.app files to another by
-creating a trampoline launcher for every app, deleting the rest, and updating
-the dock.
+creating launchers except for excluded bundle names, deleting the rest, and
+updating the dock.
 """
 
 
@@ -228,8 +229,8 @@ def main():
             mktrampoline(from_path, to_path)
         case ["sync-dock", *apps] if apps:
             sync_dock([Path(a) for a in apps])
-        case ["sync-trampolines", from_dir, to_dir]:
-            sync_trampolines(from_dir, to_dir)
+        case ["sync-trampolines", from_dir, to_dir, *excluded]:
+            sync_trampolines(from_dir, to_dir, excluded)
         case _:
             print(USAGE)
             sys.exit(1)
