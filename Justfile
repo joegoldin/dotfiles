@@ -700,7 +700,7 @@ flake-update:
 
 # Bump custom flake packages (modules/flake/_pkgs) to latest upstream + refresh
 # hashes via nix-update. No args = the curated AUTO list; pass names to target
-# specific ones (e.g. `just update-pkgs git-hunk lotion`). Deliberately-pinned
+# specific ones (e.g. `just update-pkgs blip-caption lotion`). Deliberately-pinned
 # packages are excluded on purpose — see the notes in the recipe.
 [unix]
 update-pkgs *names:
@@ -708,7 +708,7 @@ update-pkgs *names:
     set -uo pipefail
     # Track upstream releases cleanly (nix-update does version discovery + the
     # src hash + cargoHash/vendorHash/npmDepsHash where present).
-    auto=(blip-caption git-hunk hyprwhspr lotion plasma-applet-netspeed plasma-applet-resources-monitor)
+    auto=(blip-caption hyprwhspr lotion plasma-applet-netspeed plasma-applet-resources-monitor)
     # NOT auto-updated (edit the list above to change):
     #   sunfounder-*, mac-app-util, mkWindowsApp       – hardware libs / vendored tooling
     #   calagopus-wings                                – fetchurl asset; bump by hand

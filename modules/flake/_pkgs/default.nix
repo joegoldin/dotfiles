@@ -5,8 +5,6 @@ pkgs: {
 
   calagopus-wings = pkgs.callPackage ./calagopus-wings.nix { };
 
-  git-hunk = pkgs.callPackage ./git-hunk.nix { };
-
   mac-app-util = pkgs.callPackage ./mac-app-util { };
 
   google-chrome-stable = pkgs.writeShellScriptBin "google-chrome" ''

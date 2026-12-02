@@ -79,7 +79,6 @@
           act
           bfg-repo-cleaner
           git
-          customPackages.git-hunk
           git-stack
           git-worktree-switcher
           gitleaks
