@@ -349,11 +349,5 @@
   };
 
   # The dendritic entry point: everything else lives in modules/.
-  outputs =
-    inputs:
-    let
-      outputs = inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
-    in
-    # Preserve any actual Den exports; Nix warns about the unused default output.
-    if (outputs.denful or { }) == { } then builtins.removeAttrs outputs [ "denful" ] else outputs;
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }

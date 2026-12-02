@@ -3,13 +3,20 @@
 # automatically by import-tree (paths containing "/_" are skipped); this one
 # wires den itself plus repo-wide entity defaults.
 {
+  config,
   inputs,
   lib,
   den,
   ...
 }:
 {
-  imports = [ inputs.den.flakeModule ];
+  imports = [
+    inputs.den.flakeModule
+    inputs.flake-parts.flakeModules.touchup
+  ];
+
+  # Den defines an empty namespace export even when no namespaces are published.
+  touchup.attr.denful.enable = (config.flake.denful or { }) != { };
 
   # Only explicit host-side batteries deliver user content after Den's migration.
   den.migrations.user-host-content.acknowledged = true;
