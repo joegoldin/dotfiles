@@ -11,8 +11,8 @@ Torrent uses Homebrew `cleanup = "none"`. Removing Zed from the cask list does n
 - On Linux desktops, Home Manager sets Gram as the default for text, source, and structured data files, including JSONC, Nix, and Swift. Browser, PDF, and media defaults are unchanged.
 - Startup uses Gram’s default Launchpad unless you change it in the UI. The JSON language server comes from Nix; opening settings does not require allowing binary downloads.
 - VS Code keys, double Shift for files, double Cmd+Q to quit, the terminal toggle, Shift+Enter and Ctrl+S carry over. Tab is left to ordinary completion. `gram --wait` is the editor command.
-- TX02 Nerd Font Mono stays at 15 for buffers, with contextual alternates; the UI stays at 16. The terminal uses TX02. The editor follows the system between One Light and Gruvbox Dark; Catppuccin Mocha **icons** come from the icon extension, not the built-in color theme.
-- Format on save, sticky scroll, the minimap, linked edits, final newline, and side-by-side diffs carry over. Gram uses `git.split_diff`, `project_panel.git_status` and `project_panel.show_diagnostics`. Zed-only badge, folder-label and CLI window-opening switches aren't copied.
+- TX02 Nerd Font Mono stays at 15 for buffers, with contextual alternates; the UI stays at 16. The terminal uses TX02. The editor follows the system between One Light and Gruvbox Dark Hard; Catppuccin Mocha **icons** come from the icon extension, not the built-in color theme.
+- Gram saves when focus leaves an edited buffer. Format on save, sticky scroll, the minimap, linked edits, final newline, and side-by-side diffs carry over. Gram uses `git.split_diff`, `project_panel.git_status` and `project_panel.show_diagnostics`. Zed-only badge, folder-label and CLI window-opening switches aren't copied.
 - No Zed account, AI agent, predictions, telemetry, calls or collaboration settings. Gram has Git, SSH remote development, language servers and DAP debugging. The 14 Zed Git Graph menu tasks are omitted: Gram's documented worktree task variables don't identify a clicked commit or ref. No destructive task is retargeted to HEAD.
 
 ## Language and icon extensions

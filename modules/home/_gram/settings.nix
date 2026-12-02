@@ -19,7 +19,7 @@
   theme = {
     mode = "system";
     light = "One Light";
-    dark = "Gruvbox Dark";
+    dark = "Gruvbox Dark Hard";
   };
 
   minimap = {
@@ -32,7 +32,7 @@
   };
   preview_tabs.enable_preview_from_file_finder = true;
   double_click_in_multibuffer = "open";
-  autosave = "on_window_change";
+  autosave = "on_focus_change";
   format_on_save = "on";
   hover_popover_delay = 750;
   auto_indent_on_paste = true;
