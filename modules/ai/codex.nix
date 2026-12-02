@@ -1,23 +1,10 @@
-# Codex CLI (codex-nix).
 { inputs, ... }:
 {
-  den.aspects.codex.homeManager =
-    { customPackages, ... }:
-    {
-      imports = [ inputs.agent-skills.homeManagerModules.codex ];
-
-      programs.codex-nix = {
-        enable = true;
-        package = customPackages.llm-agents.codex;
-        settings = {
-          approval_policy = "on-request";
-          sandbox_mode = "workspace-write";
-          # First-class defaults. Note: codex-nix's activation merges
-          # generated-over-existing, so these pin the model/effort and win over
-          # interactive /model + /config edits on every switch.
-          model = "gpt-5.6-sol";
-          model_reasoning_effort = "xhigh";
-        };
-      };
-    };
+  den.aspects.codex.homeManager = _: {
+    imports = with inputs.agent-skills.homeManagerModules; [
+      agent-skills
+      codex
+    ];
+    programs.codex-nix.enable = true;
+  };
 }

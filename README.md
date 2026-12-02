@@ -85,10 +85,13 @@ and [local package guide](modules/flake/_pkgs/README.md) before adding a package
 
 ## AI configuration
 
-[`modules/ai/pi.nix`](modules/ai/pi.nix) imports the shared agent-skills Pi
-profile and supplies host integration. Its default is `openai/gpt-6.2-sol`;
-the curated model list also includes `openai/gpt-6.2-astra`. The shared profile
-itself defaults to Astra. Luna and non-OpenAI choices remain separate.
+[agent-skills](https://github.com/joegoldin/agent-skills) owns the shared
+profiles for Pi, Claude Code, Codex, and Antigravity CLI. Its `nix run` launchers
+and these Home Manager aspects use the same profiles. Dotfiles adds host
+integration, including Pi voice and runtime credentials, Claude's SSH sandbox
+exceptions, per-host MCP servers, and auto-mode facts about these hosts (the
+login shell and where secrets decrypt). The auto-mode rules themselves come from
+agent-skills.
 
 The dependency chain is **pi-nix → agent-skills → dotfiles**. Publish a pi-nix
 change, update and publish agent-skills' `pi-nix` input, then update this

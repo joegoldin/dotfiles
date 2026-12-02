@@ -294,8 +294,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    # Agent skills + re-exported claude-nix, antigravity-cli-nix, codex-nix
-    # modules; over ssh; bump with `nix flake update agent-skills`
+    # Shared agent profiles; bump with `nix flake update agent-skills`.
     agent-skills = {
       url = "github:joegoldin/agent-skills";
       # Keep the plugin builders on agent-skills' own unstable package set.

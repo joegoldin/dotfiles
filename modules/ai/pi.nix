@@ -3,7 +3,6 @@
 {
   den.aspects.pi.homeManager =
     {
-      pkgs,
       customPackages,
       lib,
       osConfig,
@@ -18,31 +17,6 @@
 
       programs.pi.coding-agent = {
         enable = true;
-        minimap.enable = true;
-        # Match the shared profile's priority so this adds to its defaults.
-        extensionPackages = lib.mkDefault [
-          inputs.agent-skills.inputs.pi-nix.packages.${pkgs.stdenv.hostPlatform.system}.ext-pi-mcp-adapter
-          inputs.agent-skills.inputs.pi-nix.packages.${pkgs.stdenv.hostPlatform.system}.ext-aliou-pi-synthetic
-        ];
-        # The adapter reads shared .mcp.json and Pi's existing MCP files.
-        # Keep codemode from the shared profile, but only one MCP client.
-        settings = {
-          extensions = [ "-builtin:mcp" ];
-          # settings is an untyped attrset: lists replace rather than merge.
-          # Retain the shared profile's scope before adding these providers.
-          defaultModel = "gpt-6.2-sol";
-          enabledModels = [
-            "openai/gpt-6.2-astra"
-            "openai/gpt-6.2-sol"
-            "openai/gpt-6-luna"
-            "cerebras/qwen-3.8-27b"
-            "synthetic/hf:zai-org/GLM-5.3"
-            "synthetic/hf:zai-org/GLM-5.3-Flash"
-            "synthetic/hf:deepseek-ai/DeepSeek-V4.1-Flash-1017"
-            "synthetic/hf:moonshotai/Kimi-K3.1-Pro"
-            "synthetic/hf:thinkingmachines/Inkling-2-Mini"
-          ];
-        };
         environment = lib.filterAttrs (_: key: key.file != null) {
           CEREBRAS_API_KEY.file = ageKey "cerebras_api_key";
         };

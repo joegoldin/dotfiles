@@ -4,7 +4,6 @@
   den.aspects.claude.homeManager =
     {
       pkgs,
-      customPackages,
       config,
       ...
     }:
@@ -29,10 +28,6 @@
 
       programs.claude-nix = {
         enable = true;
-        package = customPackages.llm-agents.claude-code;
-        # This machine ships a lot of skills; 1% of the window truncates
-        # their descriptions before the model ever sees the trigger text.
-        skills.skillListingBudgetFraction = 0.04;
 
         # Punch host-side paths Claude needs to push/pull over SSH back
         # through the sandbox's read deny. 1Password's SSH agent socket
