@@ -48,7 +48,7 @@
           ip46tables -D FORWARD -o awdl0 -j DROP 2>/dev/null || true
         '';
         # Owly handles AWDL mDNS itself; don't advertise LAN services on awdl0.
-        services.avahi.denyInterfaces = [ "awdl0" ];
+        services.avahi.settings.server.deny-interfaces = [ "awdl0" ];
 
         # Keep the radio lease across logins, but leave file acceptance interactive.
         systemd.services.owly-radio = {

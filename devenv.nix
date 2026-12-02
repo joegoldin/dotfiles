@@ -20,10 +20,10 @@
       #   exec -a $0 ${google-chrome}/bin/google-chrome-stable $@
       # '')
     ]
-    ++ lib.optionals pkgs.stdenv.isLinux [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # Linux specific packages
     ]
-    ++ lib.optionals pkgs.stdenv.isDarwin [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       # macOS specific packages
     ];
 

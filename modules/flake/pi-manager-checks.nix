@@ -10,8 +10,8 @@
       let
         host = config.flake.nixosConfigurations.rennala.config;
         template = host.system.build.pi-manager-controller-template;
-        # Inspect the generated JSON without realizing its referenced packages.
-        configuration = builtins.fromJSON (builtins.unsafeDiscardStringContext template.value);
+        # Inspect the structured value used by the JSON generator without realizing it.
+        configuration = template.value;
         pi = inputs.agent-skills.inputs.pi-nix.packages.${system}.coding-agent-bun;
         meta = import ../_lib/meta.nix;
         installedPi = host.home-manager.users.${meta.username}.programs.pi.coding-agent.installedPackage;

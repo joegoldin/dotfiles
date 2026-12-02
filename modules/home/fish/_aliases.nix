@@ -5,7 +5,7 @@
 }:
 let
   inherit (lib) mkDefault mkIf;
-  isLinux = pkgs.stdenv.isLinux;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
 in
 {
   shellAliases = {

@@ -71,7 +71,7 @@ in
 
         home.username = lib.mkDefault meta.username;
         home.homeDirectory = lib.mkDefault (
-          (if pkgs.stdenv.isDarwin then "/Users/" else "/home/") + meta.username
+          (if pkgs.stdenv.hostPlatform.isDarwin then "/Users/" else "/home/") + meta.username
         );
 
         # For ad-hoc nix tooling that reads ~/.config/nixpkgs (the flake and

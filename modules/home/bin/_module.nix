@@ -26,7 +26,9 @@ let
   # Directories whose scripts only work on Linux (e.g. vm/* needs systemd).
   linuxOnlyDirs = [ "vm" ];
   subcommandDirs = builtins.filter (
-    f: scriptDir.${f} == "directory" && !(pkgs.stdenv.isDarwin && builtins.elem f linuxOnlyDirs)
+    f:
+    scriptDir.${f} == "directory"
+    && !(pkgs.stdenv.hostPlatform.isDarwin && builtins.elem f linuxOnlyDirs)
   ) (builtins.attrNames scriptDir);
   subcommandGroups = map (
     dir:

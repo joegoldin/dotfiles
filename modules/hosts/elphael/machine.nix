@@ -172,7 +172,6 @@ in
           alsa.enable = true;
           alsa.support32Bit = true;
           pulse.enable = true;
-          jack.enable = true;
           extraConfig.pipewire."99-pulsemeeter" = {
             "context.properties" = {
               "default.clock.quantum" = 1024;
@@ -355,6 +354,7 @@ in
 
       # Additional system packages
       environment.systemPackages = with pkgs; [
+        config.services.pipewire.package.jack # Run JACK apps with pw-jack.
         # Drivers
         unstable.displaylink
 

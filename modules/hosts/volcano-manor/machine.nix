@@ -9,6 +9,7 @@ in
 {
   den.aspects.volcano-manor.nixos =
     {
+      config,
       pkgs,
       lib,
       ...
@@ -56,10 +57,10 @@ in
         avahi = {
           enable = true;
           openFirewall = true;
-          publish = {
-            enable = true;
-            addresses = true;
-            workstation = true;
+          settings.publish = {
+            disable-publishing = false;
+            publish-addresses = true;
+            publish-workstation = true;
           };
         };
 
@@ -81,7 +82,6 @@ in
           alsa.enable = true;
           alsa.support32Bit = true;
           pulse.enable = true;
-          jack.enable = true;
         };
         pulseaudio.enable = false;
 
@@ -111,6 +111,7 @@ in
       ];
 
       environment.systemPackages = with pkgs; [
+        config.services.pipewire.package.jack # Run JACK apps with pw-jack.
         clinfo
         mesa-demos
         btop-rocm

@@ -69,7 +69,7 @@ let
       wxpython
       zlib-ng
     ]
-    ++ lib.optionals (!pkgs.stdenv.isDarwin) (
+    ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) (
       with pythonBase.pkgs;
       [
         screeninfo

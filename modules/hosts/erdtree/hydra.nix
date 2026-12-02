@@ -50,8 +50,9 @@ in
       services.hydra = {
         enable = true;
         inherit (caches) hydraURL;
-        # Use PostgreSQL's idempotent setup instead of Hydra's default DB bootstrap.
-        dbi = "dbi:Pg:dbname=hydra;user=hydra;host=/run/postgresql;port=${toString pgPort}";
+        # Keep the same Unix socket, but spell the port in the query so Hydra
+        # doesn't treat this as its default URL and try to create the DB itself.
+        dbUrl = "postgres://hydra@%2Frun%2Fpostgresql/hydra?port=${toString pgPort}";
         listenHost = loopback;
         notificationSender = "hydra@erdtree";
         useSubstitutes = true;

@@ -214,6 +214,7 @@
       url = "github:Ataraxy-Labs/sem";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-utils.follows = "flake-utils";
+      inputs.rust-overlay.follows = "punktfunk/rust-overlay";
     };
     # tailcat: netcat over Tailscale's data plane (WireGuard + magicsock +
     # DERP), no control plane or account needed
@@ -278,8 +279,8 @@
 
     # Track merged application source; host policy keeps acceptance dispatch disabled.
     pi-manager-agent = {
+      # Keep the upstream pin for Rennala's X11-only Plasma session.
       url = "github:joegoldin/pi-manager-agent";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # ── Claude / LLM tooling ───────────────────────────────────────────────

@@ -123,8 +123,8 @@
         languages = [
           bun
           clojure
-          elixir_1_18
-          (lib.lowPrio erlang_27)
+          beamPackages.elixir_1_18
+          (lib.lowPrio beam27Packages.erlang)
           leiningen
           (lib.lowPrio pipenv)
           pythonModule.packages

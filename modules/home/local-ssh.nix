@@ -24,12 +24,12 @@ in
     in
     {
       # GUI apps need the local socket both after activation and on later logins.
-      home.activation.localSSHAgentEnvironment = lib.mkIf pkgs.stdenv.isDarwin (
+      home.activation.localSSHAgentEnvironment = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
         lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           run ${setAgentEnvironment}
         ''
       );
-      launchd.agents.local-ssh-environment = lib.mkIf pkgs.stdenv.isDarwin {
+      launchd.agents.local-ssh-environment = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         enable = true;
         config = {
           ProgramArguments = [
@@ -51,7 +51,7 @@ in
         enable = true;
         defaultMaximumIdentityLifetime = null;
       };
-      systemd.user.services = lib.mkIf pkgs.stdenv.isLinux {
+      systemd.user.services = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         # User lingering is enabled for other services; this agent must still
         # stop at desktop logout rather than live for the whole user-manager.
         ssh-agent = {

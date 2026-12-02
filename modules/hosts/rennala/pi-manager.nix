@@ -149,6 +149,17 @@ in
     in
     {
       system.build.pi-manager-controller-template = template;
+      # Pi Manager checks for KDE's X11 session and uses X11 capture/input.
+      # Keep its tested Plasma package set until it supports a current session.
+      nixpkgs.overlays = [
+        (_: prev: {
+          kdePackages =
+            prev.kdePackages
+            // inputs.pi-manager-agent.inputs.nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system}.kdePackages;
+        })
+      ];
+      # Union is a 26.11 theme plugin, not part of the pinned Plasma stack.
+      environment.plasma6.excludePackages = [ pkgs.kdePackages.union ];
       users.users.${user}.uid = 1000;
       age.secrets = lib.genAttrs secretNames (name: {
         file = "${inputs.dotfiles-secrets}/${name}.age";
