@@ -83,7 +83,6 @@
           git-worktree-switcher
           gitleaks
           pre-commit
-          customPackages.sem # semantic, entity-level git diff/impact/blame/context (tree-sitter)
         ];
 
         nix-tooling = [

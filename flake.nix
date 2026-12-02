@@ -211,13 +211,6 @@
 
     # ── Development tools ──────────────────────────────────────────────────
     git-hooks.url = "github:cachix/git-hooks.nix";
-    # sem: semantic, entity-level git diff/impact/blame/context (tree-sitter)
-    sem = {
-      url = "github:Ataraxy-Labs/sem";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-      inputs.rust-overlay.follows = "punktfunk/rust-overlay";
-    };
     # tailcat: netcat over Tailscale's data plane (WireGuard + magicsock +
     # DERP), no control plane or account needed
     tailcat = {

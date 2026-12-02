@@ -33,7 +33,7 @@ every stable host or output.
 `modules/flake/_custom-packages.nix` composes local `_pkgs` packages and
 upstream artifacts into `customPackages`, supplied to OS and Home Manager
 modules. Home Manager still uses the host's global nixpkgs. Consume a leaf as
-`customPackages.sem`, for example, rather than adding an alias to `pkgs`.
+`customPackages.audiomemo`, for example, rather than adding an alias to `pkgs`.
 Upstream-built artifacts keep their own pins and binary-cache identities;
 tailcat keeps its existing test override. Platform-available local derivations
 are exported through `packages.<system>`; constructors and foreign-platform
@@ -56,7 +56,7 @@ had GPU support.
 
 [`package-set-checks.nix`](../package-set-checks.nix) asserts that the removed
 aliases stay absent, the unstable bridge resolves to the shared set, upstream
-`sem` and `audiomemo` derivation identities are retained, and package policy
+`audiomemo` derivation identity is retained, and package policy
 and tailcat's test override remain intact. Evaluate without building:
 
 ```fish

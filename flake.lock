@@ -66,11 +66,11 @@
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1796244324,
-        "narHash": "sha256-0naFf3F3q8+aLIDGDqp+xifEn6KNsLv6Mr+ZcSD+BpA=",
+        "lastModified": 1796245825,
+        "narHash": "sha256-8snlwdNBYwL+Y6UwZk60VzPnp2dOnvMRLni6x4p9fXU=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "3175e7e8c427c0dbabda5fe2c10f0df073e80e8f",
+        "rev": "a494a6d49ed9e46bbabebd867557f75ad53e3d4e",
         "type": "github"
       },
       "original": {
@@ -1132,24 +1132,6 @@
         "owner": "hercules-ci",
         "repo": "flake-parts",
         "rev": "17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_14": {
-      "inputs": {
-        "nixpkgs-lib": "nixpkgs-lib_5"
-      },
-      "locked": {
-        "lastModified": 1775087534,
-        "narHash": "sha256-91qqW8lhL7TLwgQWijoGBbiD4t7/q75KTi8NxjVmSmA=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "3107b77cd68437b9a76194f0f7f9c55f2329ca5b",
         "type": "github"
       },
       "original": {
@@ -2504,21 +2486,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-lib_5": {
-      "locked": {
-        "lastModified": 1774748309,
-        "narHash": "sha256-+U7gF3qxzwD5TZuANzZPeJTZRHS29OFQgkQ2kiTJBIQ=",
-        "owner": "nix-community",
-        "repo": "nixpkgs.lib",
-        "rev": "333c4e0545a6da976206c74db8773a1645b5870a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "nixpkgs.lib",
-        "type": "github"
-      }
-    },
     "nixpkgs-newer": {
       "locked": {
         "lastModified": 1792874615,
@@ -3239,7 +3206,6 @@
         "punktfunk-crane": "punktfunk-crane",
         "rex": "rex",
         "rex-rune": "rex-rune",
-        "sem": "sem",
         "systems": "systems_14",
         "tailcat": "tailcat",
         "tinygrad-nix": "tinygrad-nix",
@@ -3287,34 +3253,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "sem": {
-      "inputs": {
-        "flake-parts": "flake-parts_14",
-        "flake-utils": [
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": [
-          "punktfunk",
-          "rust-overlay"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794650094,
-        "narHash": "sha256-DBfTaXAWU+hbkOAxNABGSXoXPg0w7ZHRbUITE9djsi4=",
-        "owner": "Ataraxy-Labs",
-        "repo": "sem",
-        "rev": "5d74e1fe1dad47e2ca267aba33ed10a6738298e7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Ataraxy-Labs",
-        "repo": "sem",
         "type": "github"
       }
     },

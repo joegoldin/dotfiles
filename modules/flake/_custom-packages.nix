@@ -8,7 +8,6 @@ import ./_pkgs pkgs
   # Keep upstream-built artifacts (and their binary-cache identities).
   llm-agents = inputs.llm-agents.packages.${system};
   inherit (inputs.audiomemo.packages.${system}) audiomemo;
-  sem = inputs.sem.packages.${system}.default;
   fusion360 = inputs.fusion-360-flake.packages.${system}.fusion360;
 
   # These end-to-end DERP/magicsock tests time out on loaded builders.

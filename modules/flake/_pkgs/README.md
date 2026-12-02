@@ -34,7 +34,7 @@ compose local packages against their host's final `pkgs`, preserving any
 host-specific dependency overlays. Standalone modules used outside the host
 wiring must supply their own `customPackages` argument.
 
-Upstream-built artifacts such as `sem` and `audiomemo` belong in
+Upstream-built artifacts such as `audiomemo` and `tailcat` belong in
 `../_custom-packages.nix`; they are not local definitions and are not
 implicitly re-exported as this repository's `packages` outputs. Dependency
 patches belong in an overlay, not in a leaf alias. See the
