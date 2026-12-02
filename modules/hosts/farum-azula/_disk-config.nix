@@ -7,7 +7,7 @@
 # ERASES /dev/sda.
 #
 # NOTE: encrypted means the box does NOT auto-boot after a stop/restart — it halts
-# in the initrd until you `ssh root@farum-azula.turnin.quest` and unlock.
+# in the initrd until you `ssh farum-azula-unlock` and unlock.
 _: {
   disko.devices.disk.main = {
     device = "/dev/sda";

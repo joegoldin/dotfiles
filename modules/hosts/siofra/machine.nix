@@ -52,40 +52,7 @@ in
       virtualisation.docker.enable = true;
       users.extraGroups.docker.members = [ "${username}" ];
 
-      # Full-disk encryption: unlock the LUKS root remotely over SSH in the
-      # initrd, on :22 sharing the booted system's host key (deploy-siofra seeds
-      # the same key into both, so known_hosts doesn't churn). On every boot the
-      # box halts here until you `ssh root@siofra.turnin.quest` (authorized with
-      # joe's key) and enter the passphrase (then `unlock`
-      # if not auto-prompted). After boot, `ssh joe@…` works normally on :22.
-      boot.initrd = {
-        systemd = {
-          enable = true;
-          # sshd prints /etc/motd on login; it names the command to unlock.
-          # (Auto-running it from a shell profile isn't reliable in the initrd —
-          # /root/.profile isn't sourced — so we just tell you the command.)
-          contents."/etc/motd".text = ''
-
-            🔒  ${config.networking.hostName}: root filesystem is encrypted and LOCKED.
-
-                To unlock, run:   unlock
-
-                Enter the LUKS passphrase; on success the system finishes booting
-                and this SSH session closes. Wrong passphrase? Run it again.
-
-          '';
-        };
-        availableKernelModules = [ "virtio_net" ]; # NIC driver, for initrd networking
-        network = {
-          enable = true;
-          ssh = {
-            enable = true;
-            port = 22;
-            authorizedKeys = [ keys.${username} ];
-            hostKeys = [ "/etc/secrets/initrd/ssh_host_ed25519_key" ];
-          };
-        };
-      };
+      boot.initrd.availableKernelModules = [ "virtio_net" ]; # NIC driver, for initrd networking
       boot.kernelParams = [ "ip=dhcp" ]; # bring up networking in the initrd
 
       # 8 GiB swap as a file on the (encrypted) root.

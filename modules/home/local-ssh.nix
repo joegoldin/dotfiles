@@ -102,6 +102,10 @@ in
         ssh = {
           enable = true;
           enableDefaultConfig = false;
+          settings."*-unlock" = {
+            User = "root";
+            Port = 222;
+          };
           settings."*" = {
             IdentityAgent = "SSH_AUTH_SOCK";
             IdentityFile = "~/.ssh/id_ed25519";

@@ -6,7 +6,7 @@
 # the initrd SSH session on every boot. disko ERASES /dev/nvme0n1.
 #
 # NOTE: encrypted means the box does NOT auto-boot after a power loss — Home
-# Assistant stays down until you `ssh root@192.168.0.236` (LAN only) and unlock.
+# Assistant stays down until you `ssh melina-unlock` and unlock.
 _: {
   disko.devices.disk.main = {
     device = "/dev/nvme0n1";

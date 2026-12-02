@@ -12,6 +12,7 @@ in
     includes = [
       den.aspects.rex
       den.aspects.nix-settings
+      den.aspects.tailnet-unlock
       # Temporarily omitted to skip the PyTorch/AOTriton build.
       # den.aspects.vllm
       # system features

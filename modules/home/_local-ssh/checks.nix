@@ -32,6 +32,16 @@ assert linux.services.ssh-agent.defaultMaximumIdentityLifetime == null;
 assert mac.services.ssh-agent.defaultMaximumIdentityLifetime == null;
 assert linux.programs.ssh.settings."*".data.AddKeysToAgent == "no";
 assert mac.programs.ssh.settings."*".data.AddKeysToAgent == "no";
+assert lib.all
+  (
+    cfg:
+    cfg.programs.ssh.settings."*-unlock".data.User == "root"
+    && cfg.programs.ssh.settings."*-unlock".data.Port == 222
+  )
+  [
+    linux
+    mac
+  ];
 assert agent.Install.WantedBy == [ "graphical-session.target" ];
 assert agent.Unit.PartOf == [ "graphical-session.target" ];
 assert !(lib.hasInfix " -t " (builtins.head agent.Service.ExecStart));

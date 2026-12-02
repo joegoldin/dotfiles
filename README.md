@@ -111,6 +111,7 @@ Python environment keeps its existing CPU-only Torch policy.
 - [Rex: SSH access, server lifetime, and GUI configuration](modules/home/_rex/README.md)
 - [Script builder and `bins`](modules/home/bin/README.md)
 - [Disposable microVMs](modules/_data/microvm/README.md)
+- [Fleet pre-boot unlock over Tailscale](modules/services/tailnet-unlock.md)
 - [Elphael pre-boot unlock](modules/hosts/elphael/README.md)
 - [Rennala deployment](modules/hosts/rennala/DEPLOYMENT.md)
 - [Pi Manager acceptance boundaries](modules/hosts/rennala/PI_MANAGER.md)

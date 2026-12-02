@@ -19,6 +19,7 @@ in
     includes = [
       den.aspects.rex
       den.aspects.nix-settings
+      den.aspects.tailnet-unlock
     ];
 
     nixos = {

@@ -77,7 +77,7 @@ _nh-darwin action *args="": system-info _check-maintenance
     just _finish-build "darwin" "$start" $?
 
 # ── Remote rebuilds (existing hosts) ──────────────────────────────────────
-# Domains/users come from the dotfiles-secrets flake input via _secret-domain.
+# Use tailnet names for enrolled hosts; SSH users come from dotfiles-secrets.
 
 # Rebuild all cloud hosts sequentially, building on each target
 [unix]
@@ -89,16 +89,15 @@ build-to-dectus local="":
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on dectus VPS..."
-    SSH_DOMAIN=$(just _secret-domain dectusSshDomain)
     SSH_USER=$(just _secret-domain sshUser)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box. --local: build here (omit --build-host;
     # localhost would ssh to :22).
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@$SSH_DOMAIN")
+    BUILD_HOST_ARGS=(--build-host "$SSH_USER@dectus")
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H dectus --target-host "$SSH_USER@$SSH_DOMAIN" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
+    nh os switch . -H dectus --target-host "$SSH_USER@dectus" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt dectus VPS!"
 
 # Rebuild rennala in place (pass --local to build here)
@@ -129,19 +128,18 @@ build-to-farum-azula local="":
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on farum-azula (aarch64)..."
-    FARUM_AZULA_DOMAIN=$(just _secret-domain farumAzulaDomain)
     SSH_USER=$(just _secret-domain sshUser)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build on the box (--build-host = target). --local: build here —
     # OMIT --build-host so nh builds in-process on the Mac
     # (aarch64-linux offloads to virby, HVF-accelerated), then copies the result
     # over. (--build-host localhost would instead ssh to localhost:22.)
-    BUILD_HOST=(--build-host "$SSH_USER@$FARUM_AZULA_DOMAIN")
+    BUILD_HOST=(--build-host "$SSH_USER@farum-azula")
     if [ {{ quote(local) }} = "--local" ]; then
       BUILD_HOST=()
     fi
     nh os switch . -H farum-azula \
-      --target-host "$SSH_USER@$FARUM_AZULA_DOMAIN" \
+      --target-host "$SSH_USER@farum-azula" \
       "${BUILD_HOST[@]}" \
       --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt farum-azula!"
@@ -152,10 +150,9 @@ build-to-erdtree-skip-cache:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Rebuilding erdtree using only cache.nixos.org 🌳..."
-    ERDTREE_DOMAIN=$(just _secret-domain erdtreeSshDomain)
     SSH_USER=$(just _secret-domain sshUser)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
-    nh os switch . -H erdtree --target-host "$SSH_USER@$ERDTREE_DOMAIN" \
+    nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" \
       --elevation-strategy passwordless --accept-flake-config -- \
       --option substituters https://cache.nixos.org --option extra-substituters ''
     echo "✅  Rebuilt erdtree!"
@@ -166,17 +163,16 @@ build-to-erdtree local="":
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on erdtree 🌳..."
-    ERDTREE_DOMAIN=$(just _secret-domain erdtreeSshDomain)
     SSH_USER=$(just _secret-domain sshUser)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box (native x86_64, 32 cores — beats
     # building on the Mac, where x86_64-linux runs emulated under virby).
     # --local: build here instead (omit --build-host; localhost would ssh to :22).
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@$ERDTREE_DOMAIN")
+    BUILD_HOST_ARGS=(--build-host "$SSH_USER@erdtree")
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H erdtree --target-host "$SSH_USER@$ERDTREE_DOMAIN" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
+    nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt erdtree!"
 
 # Rebuild siofra (misc-cloud VPS) in place (pass --local to build here)
@@ -185,16 +181,15 @@ build-to-siofra local="":
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on siofra 🌊..."
-    SIOFRA_DOMAIN=$(just _secret-domain siofraSshDomain)
     SSH_USER=$(just _secret-domain sshUser)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box. --local: build here (omit --build-host;
     # localhost would ssh to :22). Use --local if the small VPS can't build.
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@$SIOFRA_DOMAIN")
+    BUILD_HOST_ARGS=(--build-host "$SSH_USER@siofra")
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H siofra --target-host "$SSH_USER@$SIOFRA_DOMAIN" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
+    nh os switch . -H siofra --target-host "$SSH_USER@siofra" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt siofra!"
 
 # Rebuild melina (home-automation box) in place over ssh (defaults to its LAN
@@ -262,15 +257,9 @@ deploy-dectus IP USER="ubuntu":
     , nixos-anywhere --flake .#dectus --build-on local {{ USER }}@{{ IP }}
     @echo "✅  Deployed to dectus VPS!"
 
-# Encrypted first-install via nixos-anywhere: generates ONE SSH host key shared
-# by the booted system and the initrd (seeded into both via --extra-files, so
-# unlocking on :22 doesn't churn known_hosts — and it doubles as the agenix
-# identity, printed for keys.nix), prompts twice for the LUKS passphrase
-# (--disk-encryption-keys), and captures real hardware (--generate-hardware-config;
-# commit it after). Fresh box logs in as root; pass USER=ubuntu (etc.) if the
-# image differs. After first boot the box halts in the initrd — unlock with
-# `ssh root@<host>` (your joe key) and enter the passphrase.
-#
+# For encrypted servers, UNLOCK_SECRETS_DIR points at a securely staged copy
+# of that target's enrolled /etc/secrets/initrd (see modules/services/tailnet-unlock.md).
+# Require the state before running the destructive installer.
 # erdtree is a Dell w/ a Broadcom BCM57800 NIC: the stock nixos-anywhere kexec
 # image lacks bnx2x firmware, so the installer boots but never gets network
 # (deploy hangs polling :22). We build our own kexec image (26.05 + all
@@ -282,10 +271,8 @@ deploy-erdtree IP USER="root":
     echo "🚀  Deploying encrypted NixOS to erdtree 🌳 ..."
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
     install -d "$TMP/extra/etc/ssh"; install -d -m 700 "$TMP/extra/etc/secrets/initrd"
-    # One host key for the booted system + the initrd (so :22 is seamless).
     ssh-keygen -t ed25519 -N "" -C erdtree -f "$TMP/extra/etc/ssh/ssh_host_ed25519_key" >/dev/null
-    cp "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
-    chmod 600 "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
+    just _stage-unlock erdtree "$TMP/extra/etc/secrets/initrd"
     echo "🔑  erdtree host key (add to keys.nix as erdtree, then rekey):"; cat "$TMP/extra/etc/ssh/ssh_host_ed25519_key.pub"
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     echo "🧩  Building custom kexec image (bnx2x + megaraid_sas + firmware)..."
@@ -324,7 +311,7 @@ deploy-erdtree IP USER="root":
       --disk-encryption-keys /tmp/luks.key "$TMP/luks.key" \
       --extra-files "$TMP/extra" \
       --flake .#erdtree --build-on local {{ USER }}@{{ IP }}
-    echo "✅  Deployed erdtree! Unlock on boot: ssh root@erdtree.turnin.quest"
+    echo "✅  Deployed erdtree! Unlock on boot: ssh erdtree-unlock"
 
 # Encrypted first-install for siofra (see deploy-erdtree for details).
 [unix]
@@ -334,10 +321,8 @@ deploy-siofra IP USER="root":
     echo "🚀  Deploying encrypted NixOS to siofra 🌊 ..."
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
     install -d "$TMP/extra/etc/ssh"; install -d -m 700 "$TMP/extra/etc/secrets/initrd"
-    # One host key for the booted system + the initrd (so :22 is seamless).
     ssh-keygen -t ed25519 -N "" -C siofra -f "$TMP/extra/etc/ssh/ssh_host_ed25519_key" >/dev/null
-    cp "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
-    chmod 600 "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
+    just _stage-unlock siofra "$TMP/extra/etc/secrets/initrd"
     echo "🔑  siofra host key (add to keys.nix as siofra, then rekey):"; cat "$TMP/extra/etc/ssh/ssh_host_ed25519_key.pub"
     while :; do
       read -rsp "LUKS passphrase for siofra: " PASS; echo
@@ -352,14 +337,13 @@ deploy-siofra IP USER="root":
       --disk-encryption-keys /tmp/luks.key "$TMP/luks.key" \
       --extra-files "$TMP/extra" \
       --flake .#siofra --build-on local {{ USER }}@{{ IP }}
-    echo "✅  Deployed siofra! Unlock on boot: ssh root@siofra.turnin.quest"
+    echo "✅  Deployed siofra! Unlock on boot: ssh siofra-unlock"
 
 # Encrypted first-install of the mini-PC (melina) via nixos-anywhere: generates
-# ONE shared SSH host key (booted system + initrd, so :22 unlock doesn't churn
-# known_hosts), prompts twice for the LUKS passphrase, captures real hardware.
+# the host SSH key, prompts twice for the LUKS passphrase, captures real hardware.
 # Back up + VERIFY the Home Assistant data OFF-box first — this WIPES
 # /dev/nvme0n1. After first boot the box halts in the initrd — unlock with
-# `ssh root@192.168.0.236` (LAN) and enter the passphrase.
+# `ssh melina-unlock` and enter the passphrase.
 [unix]
 deploy-melina IP USER="root":
     #!/usr/bin/env bash
@@ -368,8 +352,7 @@ deploy-melina IP USER="root":
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
     install -d "$TMP/extra/etc/ssh"; install -d -m 700 "$TMP/extra/etc/secrets/initrd"
     ssh-keygen -t ed25519 -N "" -C melina -f "$TMP/extra/etc/ssh/ssh_host_ed25519_key" >/dev/null
-    cp "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
-    chmod 600 "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
+    just _stage-unlock melina "$TMP/extra/etc/secrets/initrd"
     echo "🔑  melina host key:"; cat "$TMP/extra/etc/ssh/ssh_host_ed25519_key.pub"
     while :; do
       read -rsp "LUKS passphrase for melina: " PASS; echo
@@ -384,11 +367,11 @@ deploy-melina IP USER="root":
       --disk-encryption-keys /tmp/luks.key "$TMP/luks.key" \
       --extra-files "$TMP/extra" \
       --flake .#melina --build-on local {{ USER }}@{{ IP }}
-    echo "✅  Deployed melina! Unlock on boot: ssh root@192.168.0.236 (LAN), then restore Home Assistant data + just build-to-melina"
+    echo "✅  Deployed melina! Unlock on boot: ssh melina-unlock, then restore Home Assistant data + just build-to-melina"
 
 # Encrypted first-install for farum-azula — Oracle Cloud Ampere ARM64 (aarch64),
 # fresh Ubuntu. Same flags/flow as deploy-siofra/melina (LUKS root + initrd-SSH
-# unlock, one host key seeded into both). RUN FROM THE MAC (torrent): virby gives it
+# unlock, independent host and initrd keys). RUN FROM THE MAC (torrent): virby gives it
 # a native aarch64-linux builder, so --build-on local builds the closure without
 # QEMU and copies only the finished system to the installer (no flake eval there,
 # which is what tripped --build-on remote on an input `-source`). The printed host
@@ -402,8 +385,7 @@ deploy-farum-azula IP USER="ubuntu":
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
     install -d "$TMP/extra/etc/ssh"; install -d -m 700 "$TMP/extra/etc/secrets/initrd"
     ssh-keygen -t ed25519 -N "" -C farum-azula -f "$TMP/extra/etc/ssh/ssh_host_ed25519_key" >/dev/null
-    cp "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
-    chmod 600 "$TMP/extra/etc/ssh/ssh_host_ed25519_key" "$TMP/extra/etc/secrets/initrd/ssh_host_ed25519_key"
+    just _stage-unlock farum-azula "$TMP/extra/etc/secrets/initrd"
     echo "🔑  farum-azula host key (REPLACE the farum-azula entry in keys.nix, then rekey):"; cat "$TMP/extra/etc/ssh/ssh_host_ed25519_key.pub"
     while :; do
       read -rsp "LUKS passphrase for farum-azula: " PASS; echo
@@ -425,7 +407,7 @@ deploy-farum-azula IP USER="ubuntu":
       --extra-files "$TMP/extra" \
       --kexec-extra-flags "--no-sync" \
       --flake .#farum-azula --build-on local {{ USER }}@{{ IP }}
-    echo "✅  Deployed farum-azula! Unlock on boot: ssh root@farum-azula.turnin.quest, then replace the key in keys.nix, rekey, push, just build-to-farum-azula."
+    echo "✅  Deployed farum-azula! Unlock on boot: ssh farum-azula-unlock, then replace the key in keys.nix, rekey, push, just build-to-farum-azula."
 
 # First darwin activation on a fresh mac (before nh exists)
 [macos]
@@ -800,6 +782,18 @@ hydra-projects user="joe":
     fi
 
 # ── Private helpers ────────────────────────────────────────────────────────
+
+# Copy only this unlock identity; never seed the initrd with the stage-2 SSH key.
+[private]
+_stage-unlock host dest:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src=${UNLOCK_SECRETS_DIR:?Set UNLOCK_SECRETS_DIR to the enrolled initrd secrets directory}
+    node={{ quote(host) }}-unlock
+    dest={{ quote(dest) }}
+    test -s "$src/$node.state" && test -s "$src/${node}_ed25519_key" || { echo "Missing $node enrollment files" >&2; exit 1; }
+    install -m 600 "$src/$node.state" "$dest/$node.state"
+    install -m 600 "$src/${node}_ed25519_key" "$dest/${node}_ed25519_key"
 
 # Read a value from the dotfiles-secrets input's domains.nix
 [private]

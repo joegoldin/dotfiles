@@ -129,4 +129,4 @@ when the network, DNS, Tailscale, or enrollment fails.
   Revoking the node in Tailscale disables remote unlock; console unlock remains
   available. Old boot generations may contain old credentials.
 
-Configuration: `modules/hosts/elphael/unlock.nix`.
+Fleet enrollment and recovery: [tailnet unlock](../../services/tailnet-unlock.md).

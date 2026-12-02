@@ -22,6 +22,7 @@ in
     includes = [
       den.aspects.rex
       den.aspects.nix-settings
+      den.aspects.tailnet-unlock
       den.aspects.binary-caches
       den.aspects.numtide-cache
       den.aspects.home-baseline

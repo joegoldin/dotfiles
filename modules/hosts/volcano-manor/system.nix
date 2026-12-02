@@ -9,8 +9,18 @@ in
   den.aspects.volcano-manor.nixos =
     { lib, pkgs, ... }:
     {
+      services.tailnetUnlock.consoleFirstBoot = true; # Offline ISO has no enrolled node yet.
+
       # Lanzaboote replaces systemd-boot for secure boot
       boot = {
+        # Wired DHCP before the encrypted root and NetworkManager are available.
+        kernelParams = [ "ip=dhcp" ];
+        initrd.availableKernelModules = [
+          "r8169"
+          "igc"
+          "e1000e"
+          "atlantic"
+        ];
         loader = {
           systemd-boot.enable = lib.mkForce false;
           efi.canTouchEfiVariables = true;

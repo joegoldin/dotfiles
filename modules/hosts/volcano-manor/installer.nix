@@ -141,10 +141,16 @@ in
                 echo "All store paths are baked into this ISO — no network needed."
                 echo "Target system: ${targetToplevel}"
                 echo ""
+                # First boot is console-only; enroll the dedicated node on the installed OS.
+                unlockDir=$(mktemp -d)
+                trap 'rm -rf "$unlockDir"' EXIT
+                install -d -m 700 "$unlockDir/volcano-manor-unlock"
+                ssh-keygen -q -t ed25519 -N "" -f "$unlockDir/volcano-manor-unlock_ed25519_key"
                 sudo disko-install \
                   --flake "${self}#volcano-manor" \
                   --disk main /dev/nvme1n1 \
                   --write-efi-boot-entries \
+                  --extra-files "$unlockDir" /etc/secrets/initrd \
                   --extra-files "$SBKEYS_TMP" /var/lib/sbctl/keys
 
                 rm -f /tmp/luks-password
