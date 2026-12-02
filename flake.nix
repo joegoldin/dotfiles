@@ -189,8 +189,10 @@
     # game-streaming client. nix-stable only moves after CI publishes to
     # nix.unom.io, and nixpkgs is deliberately not followed: that changes every
     # store path and misses the cache.
+    punktfunk-crane.url = "path:./modules/system/_punktfunk/crane";
     punktfunk = {
       url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
+      inputs.crane.follows = "punktfunk-crane";
       # Its pinned rust-overlay trips the stdenv.isLinux/isDarwin deprecation
       # warnings. Overriding it leaves the client's store path (and so the
       # cache hit) unchanged.
@@ -347,5 +349,11 @@
   };
 
   # The dendritic entry point: everything else lives in modules/.
-  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
+  outputs =
+    inputs:
+    let
+      outputs = inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
+    in
+    # Preserve any actual Den exports; Nix warns about the unused default output.
+    if (outputs.denful or { }) == { } then builtins.removeAttrs outputs [ "denful" ] else outputs;
 }

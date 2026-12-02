@@ -96,6 +96,16 @@ nix eval --raw .#checks.x86_64-linux.aspect-selection.drvPath --option allow-imp
 nix eval --raw .#checks.aarch64-darwin.package-exports.drvPath --option allow-import-from-derivation false
 ```
 
+To check committed `main` from a jj checkout, name the branch explicitly so Nix
+does not need to infer it from the detached Git HEAD:
+
+```fish
+nix flake check --no-build --all-systems --option allow-import-from-derivation false "git+file://$PWD?ref=main"
+```
+
+If the local Nix store reports SQLite contention, finish the other Nix jobs
+before rerunning the check.
+
 Evaluate all host toplevel derivations as well; a successful flake check alone
 does not force every host's complete system closure. Build and live acceptance
 remain separate steps. Never switch systems merely to validate a structural
