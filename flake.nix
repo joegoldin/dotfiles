@@ -343,6 +343,7 @@
   };
 
   nixConfig = {
+    abort-on-warn = true;
     extra-trusted-public-keys = "";
     extra-substituters = "";
   };

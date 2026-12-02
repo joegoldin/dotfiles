@@ -88,19 +88,20 @@ keys, and `inherit` spelling were not used as a reason to rewrite the tree.
 A module architecture review is not a security audit of every embedded script
 or a claim that all applications build and run.
 
-Evaluation-only checks:
+Evaluation-only checks. This flake makes evaluation warnings fatal when its
+configuration is accepted; `just check` also sets the policy explicitly.
 
 ```fish
-nix flake check --no-build --all-systems --option allow-import-from-derivation false
-nix eval --raw .#checks.x86_64-linux.aspect-selection.drvPath --option allow-import-from-derivation false
-nix eval --raw .#checks.aarch64-darwin.package-exports.drvPath --option allow-import-from-derivation false
+nix flake check --accept-flake-config --no-build --all-systems --option allow-import-from-derivation false
+nix eval --accept-flake-config --raw .#checks.x86_64-linux.aspect-selection.drvPath --option allow-import-from-derivation false
+nix eval --accept-flake-config --raw .#checks.aarch64-darwin.package-exports.drvPath --option allow-import-from-derivation false
 ```
 
 To check committed `main` from a jj checkout, name the branch explicitly so Nix
 does not need to infer it from the detached Git HEAD:
 
 ```fish
-nix flake check --no-build --all-systems --option allow-import-from-derivation false "git+file://$PWD?ref=main"
+nix flake check --accept-flake-config --no-build --all-systems --option allow-import-from-derivation false "git+file://$PWD?ref=main"
 ```
 
 If the local Nix store reports SQLite contention, finish the other Nix jobs

@@ -634,7 +634,7 @@ check: lint
     set -euo pipefail
     export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1 NIXPKGS_ALLOW_UNFREE=1 NIXPKGS_ALLOW_BROKEN=1
     echo "🔍  Checking Nix config for {{ arch() }}-{{ os() }}..."
-    nix --extra-experimental-features 'nix-command flakes' flake check --no-build --impure --system {{ arch() }}-{{ os() }} --show-trace
+    nix --extra-experimental-features 'nix-command flakes' flake check --no-build --impure --system {{ arch() }}-{{ os() }} --show-trace --option abort-on-warn true
     nix-fast-build --flake '.#checks.{{ arch() }}-{{ os() }}' --impure --eval-workers 2 --max-jobs 2
     echo "✅  Check completed!"
 
