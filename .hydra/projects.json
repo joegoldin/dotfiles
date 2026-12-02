@@ -9,5 +9,16 @@
       "value": "https://github.com/joegoldin/dotfiles.git main",
       "file": ".hydra/jobsets.json"
     }
+  },
+  "zen-bonsai-browser": {
+    "displayname": "Zen Bonsai Browser",
+    "description": "x86_64 Linux Nix package",
+    "enabled": true,
+    "visible": true,
+    "declarative": {
+      "type": "git",
+      "value": "https://github.com/joegoldin/zen-bonsai-browser.git dev",
+      "file": ".hydra/jobsets.json"
+    }
   }
 }
