@@ -99,7 +99,28 @@ in
       # its "beta" variant naming only leaks into inert defaults we override
       # (icon) or never touch (setAsDefaultBrowser, package.nix's own prebuilt
       # `sources.json` packages — both bypassed by `unwrappedPackage` below).
-      imports = [ inputs.zen-browser-flake.homeModules.beta ];
+      imports = [
+        inputs.zen-browser-flake.homeModules.beta
+        {
+          # Keep the module's configured wrapper, but load PulseAudio from the
+          # browser's package set: host libpulse can require a newer glibc.
+          options.programs.zen-browser.finalPackage = lib.mkOption {
+            apply =
+              pkg:
+              if !pkgs.stdenv.hostPlatform.isLinux || pkg == null then
+                pkg
+              else
+                let
+                  browserPkgs = inputs.zen-src.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+                in
+                pkg.overrideAttrs (old: {
+                  libs =
+                    lib.replaceString "${lib.getLib pkgs.libpulseaudio}" "${lib.getLib browserPkgs.libpulseaudio}"
+                      old.libs;
+                });
+          };
+        }
+      ];
 
       programs.zen-browser = {
         enable = true;
