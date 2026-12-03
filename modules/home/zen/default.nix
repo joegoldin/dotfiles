@@ -102,8 +102,8 @@ in
       imports = [
         inputs.zen-browser-flake.homeModules.beta
         {
-          # Keep the module's configured wrapper, but load PulseAudio from the
-          # browser's package set: host libpulse can require a newer glibc.
+          # Keep the Home Manager wrapper, but load these libraries from Zen's
+          # nixpkgs pin so their dependencies don't require a newer glibc.
           options.programs.zen-browser.finalPackage = lib.mkOption {
             apply =
               pkg:
@@ -112,11 +112,23 @@ in
               else
                 let
                   browserPkgs = inputs.zen-src.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+                  runtimeLibs = [
+                    "cups"
+                    "libcanberra-gtk3"
+                    "libdbusmenu-gtk3"
+                    "libnotify"
+                    "libpulseaudio"
+                    "speechd-minimal"
+                  ];
+                  pathsFor = packageSet: map (name: "${lib.getLib packageSet.${name}}") runtimeLibs;
+                  useBrowserLibs = lib.replaceStrings (pathsFor pkgs) (pathsFor browserPkgs);
                 in
                 pkg.overrideAttrs (old: {
-                  libs =
-                    lib.replaceString "${lib.getLib pkgs.libpulseaudio}" "${lib.getLib browserPkgs.libpulseaudio}"
-                      old.libs;
+                  # The source build exposes the old ffmpegSupport flag, not
+                  # the host wrapper's withFFmpeg. Add the supported libavcodec
+                  # ABI directly; the host's FFmpeg can require a newer glibc.
+                  libs = "${lib.makeLibraryPath [ browserPkgs.ffmpeg_8 ]}:${useBrowserLibs old.libs}";
+                  gtk_modules = map useBrowserLibs old.gtk_modules;
                 });
           };
         }
