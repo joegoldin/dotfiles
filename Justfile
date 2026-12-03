@@ -6,6 +6,8 @@ default: system-info
 system-info:
     @echo "🖥️  This is an {{ arch() }} machine on {{ os() }}"
 
+with_github_auth := "bash modules/nix/_with-github-auth.sh"
+
 # ── Build & activate (this machine) ──────────────────────────────────────
 # build = build only, boot = activate at next boot, switch = activate now.
 # All three resolve the host from arch/hostname and run through _nh-os.
@@ -55,7 +57,6 @@ _nh-os action *args="": system-info _check-maintenance
     echo "🔨  nh os {{ action }} for $host 🐧..."
     just _show-build-prediction "$host"
     start=$(date +%s)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     [ -n "{{ args }}" ] && echo "📦  Extra nh args: {{ args }}"
     flake=.
     update_lock=false
@@ -71,13 +72,13 @@ _nh-os action *args="": system-info _check-maintenance
       snapshot_dir=$(mktemp -d) || exit 1
       trap 'rm -rf -- "$snapshot_dir"' EXIT
       set -o pipefail
-      if ! snapshot=$(nix flake prefetch --json --out-link "$snapshot_dir/source" . | jq -er .storePath); then
+      if ! snapshot=$({{ with_github_auth }} nix flake prefetch --json --out-link "$snapshot_dir/source" . | jq -er .storePath); then
         just _finish-build "$host" "$start" 1
         exit 1
       fi
       flake="path:$snapshot"
     fi
-    nh os {{ action }} "$flake" -H "$host" --accept-flake-config {{ args }}
+    {{ with_github_auth }} nh os {{ action }} "$flake" -H "$host" --accept-flake-config {{ args }}
     just _finish-build "$host" "$start" $?
 
 [private]
@@ -91,9 +92,8 @@ _nh-darwin action *args="": system-info _check-maintenance
     echo "🔨  nh darwin {{ action }} for $host 🍎..."
     just _show-build-prediction "darwin"
     start=$(date +%s)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     [ -n "{{ args }}" ] && echo "📦  Extra nh args: {{ args }}"
-    nh darwin {{ action }} . -H "$host" --accept-flake-config {{ args }}
+    {{ with_github_auth }} nh darwin {{ action }} . -H "$host" --accept-flake-config {{ args }}
     just _finish-build "darwin" "$start" $?
 
 # ── Remote rebuilds (existing hosts) ──────────────────────────────────────
@@ -110,14 +110,13 @@ build-to-dectus local="":
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on dectus VPS..."
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box. --local: build here (omit --build-host;
     # localhost would ssh to :22).
     BUILD_HOST_ARGS=(--build-host "$SSH_USER@dectus")
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H dectus --target-host "$SSH_USER@dectus" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
+    {{ with_github_auth }} nh os switch . -H dectus --target-host "$SSH_USER@dectus" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt dectus VPS!"
 
 # Rebuild rennala in place (pass --local to build here)
@@ -128,14 +127,13 @@ build-to-rennala local="":
     echo "🔨  Rebuilding NixOS on rennala VPS..."
     SSH_DOMAIN=$(just _secret-domain rennalaSshDomain)
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box. --local: build here (omit --build-host;
     # localhost would ssh to :22).
     BUILD_HOST_ARGS=(--build-host "$SSH_USER@$SSH_DOMAIN")
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H rennala --target-host "$SSH_USER@$SSH_DOMAIN" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config --fallback
+    {{ with_github_auth }} nh os switch . -H rennala --target-host "$SSH_USER@$SSH_DOMAIN" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config --fallback
     echo "✅  Rebuilt rennala VPS!"
 
 # Rebuild farum-azula (aarch64, Oracle ARM). Default builds ON the box. On an
@@ -149,7 +147,6 @@ build-to-farum-azula local="":
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on farum-azula (aarch64)..."
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build on the box (--build-host = target). --local: build here —
     # OMIT --build-host so nh builds in-process on the Mac
     # (aarch64-linux offloads to virby, HVF-accelerated), then copies the result
@@ -158,7 +155,7 @@ build-to-farum-azula local="":
     if [ {{ quote(local) }} = "--local" ]; then
       BUILD_HOST=()
     fi
-    nh os switch . -H farum-azula \
+    {{ with_github_auth }} nh os switch . -H farum-azula \
       --target-host "$SSH_USER@farum-azula" \
       "${BUILD_HOST[@]}" \
       --elevation-strategy passwordless --accept-flake-config
@@ -171,8 +168,7 @@ build-to-erdtree-skip-cache:
     set -euo pipefail
     echo "🔨  Rebuilding erdtree using only cache.nixos.org 🌳..."
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
-    nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" \
+    {{ with_github_auth }} nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" \
       --elevation-strategy passwordless --accept-flake-config -- \
       --option substituters https://cache.nixos.org --option extra-substituters ''
     echo "✅  Rebuilt erdtree!"
@@ -184,7 +180,6 @@ build-to-erdtree local="":
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on erdtree 🌳..."
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box (native x86_64, 32 cores — beats
     # building on the Mac, where x86_64-linux runs emulated under virby).
     # --local: build here instead (omit --build-host; localhost would ssh to :22).
@@ -192,7 +187,7 @@ build-to-erdtree local="":
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
+    {{ with_github_auth }} nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt erdtree!"
 
 # Rebuild siofra (misc-cloud VPS) in place (pass --local to build here)
@@ -202,14 +197,13 @@ build-to-siofra local="":
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on siofra 🌊..."
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default: build in place on the box. --local: build here (omit --build-host;
     # localhost would ssh to :22). Use --local if the small VPS can't build.
     BUILD_HOST_ARGS=(--build-host "$SSH_USER@siofra")
     if [ "{{ local }}" = "--local" ]; then
       BUILD_HOST_ARGS=()
     fi
-    nh os switch . -H siofra --target-host "$SSH_USER@siofra" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
+    {{ with_github_auth }} nh os switch . -H siofra --target-host "$SSH_USER@siofra" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt siofra!"
 
 # Rebuild melina (home-automation box) in place over ssh (defaults to its LAN
@@ -220,9 +214,8 @@ build-to-melina host="192.168.0.236" port="222":
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on melina 🏡..."
     SSH_USER=$(just _secret-domain sshUser)
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     export NIX_SSHOPTS="-p {{ port }}"
-    nh os switch . -H melina --target-host "$SSH_USER@{{ host }}" --elevation-strategy passwordless --accept-flake-config
+    {{ with_github_auth }} nh os switch . -H melina --target-host "$SSH_USER@{{ host }}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt melina!"
 
 # Rebuild and switch the Steam Deck over SSH (pass an IP to override its Tailscale name)
@@ -234,13 +227,12 @@ build-to-malenia $host="malenia" $local="no":
     echo "🔨  Rebuilding NixOS on malenia 🎮..."
     SSH_USER=$(just _secret-domain sshUser)
     SSH_TARGET="$SSH_USER@$host"
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     # Default to the Deck's native x86_64 builder. --local still switches the Deck.
     HOST_ARGS=(--target-host "$SSH_TARGET")
     if [ "$local" = "no" ]; then
       HOST_ARGS+=(--build-host "$SSH_TARGET")
     fi
-    nh os switch . -H malenia "${HOST_ARGS[@]}" \
+    {{ with_github_auth }} nh os switch . -H malenia "${HOST_ARGS[@]}" \
       --elevation-strategy "$(command -v sudo)" --accept-flake-config
     echo "✅  Rebuilt malenia!"
 
@@ -256,9 +248,7 @@ build-to-scarab host="scarab.local" user="joe":
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Rebuilding NixOS on the scarab 🕷️  (build local → deploy {{ user }}@{{ host }})..."
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')
-    http2 = false"
-    nh os switch . -H scarab --target-host "{{ user }}@{{ host }}" --elevation-strategy passwordless --accept-flake-config --fallback
+    nix_github_auth_config='http2 = false' {{ with_github_auth }} nh os switch . -H scarab --target-host "{{ user }}@{{ host }}" --elevation-strategy passwordless --accept-flake-config --fallback
     echo "✅  Rebuilt scarab! (reboot if a new kernel/overlay landed)"
 
 # ── Bootstrap (first deploy onto a fresh machine) ─────────────────────────
@@ -294,9 +284,8 @@ deploy-erdtree IP USER="root":
     ssh-keygen -t ed25519 -N "" -C erdtree -f "$TMP/extra/etc/ssh/ssh_host_ed25519_key" >/dev/null
     just _stage-unlock erdtree "$TMP/extra/etc/secrets/initrd"
     echo "🔑  erdtree host key (add to keys.nix as erdtree, then rekey):"; cat "$TMP/extra/etc/ssh/ssh_host_ed25519_key.pub"
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     echo "🧩  Building custom kexec image (bnx2x + megaraid_sas + firmware)..."
-    KEXEC_OUT=$(nix build --no-link --print-out-paths --impure --accept-flake-config --expr '
+    KEXEC_OUT=$({{ with_github_auth }} nix build --no-link --print-out-paths --impure --accept-flake-config --expr '
       let
         flake = builtins.getFlake (toString ./.);
         images = builtins.getFlake "github:nix-community/nixos-images";
@@ -325,7 +314,7 @@ deploy-erdtree IP USER="root":
       echo "  ✗ passphrases did not match — try again"
     done
     printf %s "$PASS" > "$TMP/luks.key"; chmod 600 "$TMP/luks.key"
-    , nixos-anywhere \
+    {{ with_github_auth }} , nixos-anywhere \
       --kexec "$KEXEC_TAR" \
       --generate-hardware-config nixos-generate-config ./modules/hosts/erdtree/_hardware-configuration.nix \
       --disk-encryption-keys /tmp/luks.key "$TMP/luks.key" \
@@ -715,7 +704,7 @@ flake-update:
     set -euo pipefail
     nixflags=(--extra-experimental-features 'nix-command flakes')
     echo "🔄  Updating flake..."
-    nix "${nixflags[@]}" flake update --option access-tokens "github.com=$(gh auth token 2>/dev/null || echo '')"
+    {{ with_github_auth }} nix "${nixflags[@]}" flake update
     echo "✅  Flake updated!"
 
 # Bump custom flake packages (modules/flake/_pkgs) to latest upstream + refresh
@@ -821,9 +810,8 @@ _secret-domain key:
     #!/usr/bin/env bash
     set -euo pipefail
     export DOTFILES_DOMAIN_KEY={{ quote(key) }}
-    export NIX_CONFIG="access-tokens = github.com=$(gh auth token)"
     # Resolve the pinned input without opening the checkout through libgit2.
-    nix eval --raw --impure --expr '
+    nix_github_auth_required=1 {{ with_github_auth }} nix eval --raw --impure --expr '
       let
         lock = builtins.fromJSON (builtins.readFile ./flake.lock);
         node = lock.nodes.${lock.nodes.${lock.root}.inputs.dotfiles-secrets}.locked;
