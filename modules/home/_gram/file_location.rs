@@ -8,14 +8,14 @@ pub(crate) fn file_location(file: &str) -> Option<(&str, NonZeroU32, Option<NonZ
     let mut column = None;
     for field in query.split('&') {
         let (key, value) = field.split_once('=')?;
-        let position = value.parse::<NonZeroU32>().ok()?;
         match key {
-            "line" if line.is_none() => line = Some(position),
-            "column" if column.is_none() => column = Some(position),
+            "line" if line.is_none() => line = Some(value.parse::<NonZeroU32>().ok()?),
+            // Link openers can send zero when a link specifies only a line.
+            "column" if column.is_none() => column = Some(NonZeroU32::new(value.parse().ok()?)),
             _ => return None,
         }
     }
-    Some((path, line?, column))
+    Some((path, line?, column.flatten()))
 }
 
 #[cfg(test)]
@@ -36,6 +36,8 @@ mod tests {
             Some(("/a%20b%3Fc.md", 4, Some(3)))
         );
         assert_eq!(parse("/a.md?line=2"), Some(("/a.md", 2, None)));
+        assert_eq!(parse("/a.md?line=52&column=0"), Some(("/a.md", 52, None)));
+        assert_eq!(parse("/a%3Fb.md?column=0&line=52"), Some(("/a%3Fb.md", 52, None)));
     }
 
     #[test]
@@ -47,6 +49,7 @@ mod tests {
             "/a.md?column=1",
             "/a.md?line=0",
             "/a.md?line=3&column=no",
+            "/a.md?line=3&column=0&column=2",
             "/a.md?line=3&line=4",
             "/a.md?line=3&other=4",
         ] {
