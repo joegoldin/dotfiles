@@ -100,6 +100,18 @@ checkout's upstream runtime and regenerates model data; it does not publish
 that chain or activate a system. Updating only this repository's lock file
 cannot select a new upstream Pi runtime on its own.
 
+After updating the Pi pin, check the packaged launcher against Rennala’s
+Pi Manager template without activating a host:
+
+```fish
+nix build --no-link .#checks.x86_64-linux.pi-manager-template
+```
+
+This checks that the launcher reports the version the controller expects.
+It does not test terminal rendering or switch the Pi version in a running
+session. For the fullscreen controls, see the
+[Pi interface guide](https://github.com/joegoldin/pi-nix/blob/master/docs/INTERFACE.md).
+
 The shared [`vllm` aspect](modules/ai/vllm.nix) owns an isolated ROCm package
 scope. **vLLM is currently omitted on both GPU hosts**: its include is
 commented out in each host's `default.nix` to skip the PyTorch/AOTriton build.
