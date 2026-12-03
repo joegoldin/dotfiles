@@ -57,7 +57,27 @@ _nh-os action *args="": system-info _check-maintenance
     start=$(date +%s)
     export NIX_CONFIG="access-tokens = github.com=$(gh auth token 2>/dev/null || echo '')"
     [ -n "{{ args }}" ] && echo "📦  Extra nh args: {{ args }}"
-    nh os {{ action }} . -H "$host" --accept-flake-config {{ args }}
+    flake=.
+    update_lock=false
+    for arg in {{ args }}; do
+      case "$arg" in
+        -u | --update | -U | --update-input | --update-input=* | --recreate-lock-file | --commit-lock-file)
+          update_lock=true ;;
+      esac
+    done
+    if ! "$update_lock"; then
+      # Materialize the tracked checkout before evaluation; another edit must
+      # not change the source after Nix has hashed it.
+      snapshot_dir=$(mktemp -d) || exit 1
+      trap 'rm -rf -- "$snapshot_dir"' EXIT
+      set -o pipefail
+      if ! snapshot=$(nix flake prefetch --json --out-link "$snapshot_dir/source" . | jq -er .storePath); then
+        just _finish-build "$host" "$start" 1
+        exit 1
+      fi
+      flake="path:$snapshot"
+    fi
+    nh os {{ action }} "$flake" -H "$host" --accept-flake-config {{ args }}
     just _finish-build "$host" "$start" $?
 
 [private]
