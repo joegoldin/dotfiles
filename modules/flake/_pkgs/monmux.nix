@@ -9,13 +9,14 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "monmux";
-  version = "0.9.2";
+  version = "0.9.2-unstable-2026-12-03";
 
+  # dotfiles/monmux combines upstream PRs #113 and #114 until a release includes both.
   src = fetchFromGitHub {
-    owner = "leinardi";
+    owner = "joegoldin";
     repo = "monmux";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-PFukFHF3QgKdnm07cDc5J4TSf4Eozd6cuDt+9aj5yFw=";
+    rev = "c10f08f9588a4e20157789e1d6a0e3e3603015fa";
+    hash = "sha256-bfFg9CHCD72UGi+TwTOjugXddxQhW3v8KFeF7FLk4ok=";
   };
 
   vendorHash = "sha256-komX1AmHt2NoF1x6xsNa2RFkfVzOXfYEMPhT0zwMxjw=";
