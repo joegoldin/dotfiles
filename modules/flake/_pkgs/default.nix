@@ -44,6 +44,8 @@ pkgs: {
 
   mkWindowsApp = pkgs.callPackage ./mkwindowsapp { };
 
+  monmux = pkgs.callPackage ./monmux.nix { };
+
   # From unstable for sherpa-onnx 1.13.8, the exact version upstream pins.
   nowcaption = pkgs.unstable.callPackage ./nowcaption.nix { };
 

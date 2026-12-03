@@ -18,6 +18,7 @@
     {
       pkgs,
       lib,
+      customPackages,
       ...
     }:
     let
@@ -26,6 +27,7 @@
       packageGroups = with pkgs; {
         system = [
           fastfetch
+          customPackages.monmux
         ];
 
         build-tools = [
