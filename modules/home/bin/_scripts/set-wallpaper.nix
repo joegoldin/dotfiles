@@ -15,11 +15,14 @@
     creating separate slices for each monitor to create one seamless wallpaper.
     """
 
+    import json
     import os
     import random
     import subprocess
     import sys
     import time
+
+    from pathlib import Path
 
     from PIL import Image
 
@@ -227,42 +230,47 @@
 
         # KDE Plasma JavaScript to set wallpapers
         script = """
-    var desktopArray = [];
-    for (var desktopIndex in desktops()) {{
-        var desktop = desktops()[desktopIndex];
-        if (desktop.screen != -1) {{
-            desktopArray.push(desktop);
+    var slices = {0};
+    var assignments = [];
+    var matched = new Set();
+
+    // Plasma can report multiple containments at the same screen geometry.
+    // Match each one by geometry so extra containments cannot shift the slices.
+    for (var desktop of desktops()) {{
+        if (desktop.screen < 0) continue;
+        var g = screenGeometry(desktop.screen);
+        var key = [g.x, g.y, g.width, g.height].join(",");
+        if (key in slices) {{
+            matched.add(key);
+            assignments.push([desktop, slices[key]]);
         }}
     }}
 
-    // Sort by vertical then horizontal position
-    desktopArray.sort(function(a, b) {{
-        var ga = screenGeometry(a.screen);
-        var gb = screenGeometry(b.screen);
-        if (ga.left !== gb.left) return ga.left - gb.left;
-        return ga.top - gb.top;
-    }});
+    // Validate before writing anything: a layout change must not discard
+    // the wallpapers that Plasma is still using.
+    for (var key of Object.keys(slices)) {{
+        if (!matched.has(key)) throw new Error("No Plasma desktop for monitor " + key);
+    }}
 
-    var imageFileArray = Array({0});
-
-    for (var k = 0; k < desktopArray.length; k++) {{
-        var desktop = desktopArray[k];
+    for (var [desktop, image] of assignments) {{
         desktop.wallpaperPlugin = "org.kde.image";
-        desktop.currentConfigGroup = Array("Wallpaper", "org.kde.image", "General");
-        desktop.writeConfig("Image", imageFileArray[k]);
+        desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+        desktop.writeConfig("Image", image);
     }}
     """
 
-        # Create list of file:// URLs for the script
-        file_urls = [f"file://{s['path']}" for s in slices]
-        file_list_str = ", ".join('"' + item + '"' for item in file_urls)
+        images_by_geometry = {}
+        for entry in slices:
+            monitor = entry["monitor"]
+            key = ",".join(str(monitor[k]) for k in ("x", "y", "width", "height"))
+            images_by_geometry[key] = Path(entry["path"]).as_uri()
 
         session_bus = dbus.SessionBus()
         plasma = session_bus.get_object("org.kde.plasmashell", "/PlasmaShell")
         interface = dbus.Interface(plasma, "org.kde.PlasmaShell")
 
         # Use a timeout so we don't hang forever if plasmashell is unresponsive
-        interface.evaluateScript(script.format(file_list_str), timeout=DBUS_TIMEOUT)
+        interface.evaluateScript(script.format(json.dumps(images_by_geometry)), timeout=DBUS_TIMEOUT)
 
         print(f"Set wallpaper slices across {len(slices)} monitors")
 
