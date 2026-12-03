@@ -66,11 +66,11 @@
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1796333287,
-        "narHash": "sha256-PKHS4l5GpnbhSTjO0EjWpNtmOXeI6UuImh1Dha0jgiQ=",
+        "lastModified": 1796335524,
+        "narHash": "sha256-WfJ8/GUrPIc/2axT2RhS+JDqD2thmWvneGQqDV2hJig=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "180b3334bb28b8bea4570316642de68df859d3ea",
+        "rev": "c14d7abe00c92bfe06efe54932f7253c8c6616e2",
         "type": "github"
       },
       "original": {
@@ -2903,11 +2903,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796333250,
-        "narHash": "sha256-WaZ1Td/lJb/sAshkCrmLs9+8UqWu1rb4ADuQ9dUoPrw=",
+        "lastModified": 1796335498,
+        "narHash": "sha256-M7zW06ZgUP94kz5bx+nsJWq4utilNoX4UmjZTW/WSB4=",
         "owner": "joegoldin",
         "repo": "pi-nix",
-        "rev": "ab60792fc637aea637ceaa28a2112a6b49e8d312",
+        "rev": "384ad0daf46f3a926cbb2efe636f38678f83be15",
         "type": "github"
       },
       "original": {
