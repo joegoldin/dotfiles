@@ -76,6 +76,10 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    home-manager-unstable = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     # darwin
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
@@ -86,10 +90,10 @@
       url = "github:joegoldin/pam-watchid";
       flake = false;
     };
-    # jovian (Steam Deck)
+    # Jovian (Steam Deck) requires unstable; only Malenia uses it as its OS base.
     jovian-nixos = {
       url = "github:Jovian-Experiments/Jovian-NixOS";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # NixOS on Raspberry Pi: kernel, firmware, bootloader, sd-image, optimized
     # vendor packages (libcamera, ffmpeg). Tracks develop; follows our nixpkgs

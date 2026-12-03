@@ -1,12 +1,21 @@
 # Steam Deck with Jovian NixOS. Lean, gaming-focused home; picks features
 # individually instead of home-baseline. Aspect content lives in the sibling
 # files (system.nix, jovian.nix, home.nix).
-{ inputs, den, ... }:
+{
+  inputs,
+  den,
+  packageSets,
+  ...
+}:
 let
   meta = import ../../_lib/meta.nix;
 in
 {
-  den.hosts.x86_64-linux.malenia.users.${meta.username} = { };
+  den.hosts.x86_64-linux.malenia = {
+    users.${meta.username} = { };
+    instantiate = inputs.nixpkgs-unstable.lib.nixosSystem;
+    home-manager.module = inputs.home-manager-unstable.nixosModules.home-manager;
+  };
 
   den.aspects.malenia = {
     includes = [
@@ -25,23 +34,29 @@ in
       den.aspects.zen
     ];
 
-    nixos = {
-      imports = [
-        inputs.jovian-nixos.nixosModules.default
-        inputs.agenix.nixosModules.default
-        ./_hardware-configuration.nix
-      ];
+    nixos =
+      { lib, ... }:
+      {
+        # Keep the package set and registry on the same nixpkgs as the OS modules.
+        nixpkgs.pkgs = packageSets.x86_64-linux.unstableSystem;
+        nix.registry.nixpkgs.flake = lib.mkForce inputs.nixpkgs-unstable;
 
-      age.secrets.attic-netrc = {
-        file = "${inputs.dotfiles-secrets}/attic-netrc.age";
-        mode = "0400";
-        owner = meta.username;
+        imports = [
+          inputs.jovian-nixos.nixosModules.default
+          inputs.agenix.nixosModules.default
+          ./_hardware-configuration.nix
+        ];
+
+        age.secrets.attic-netrc = {
+          file = "${inputs.dotfiles-secrets}/attic-netrc.age";
+          mode = "0400";
+          owner = meta.username;
+        };
+        age.secrets.attic-token = {
+          file = "${inputs.dotfiles-secrets}/attic.token.age";
+          mode = "0400";
+          owner = meta.username;
+        };
       };
-      age.secrets.attic-token = {
-        file = "${inputs.dotfiles-secrets}/attic.token.age";
-        mode = "0400";
-        owner = meta.username;
-      };
-    };
   };
 }

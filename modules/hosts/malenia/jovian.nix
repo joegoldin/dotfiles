@@ -28,7 +28,7 @@ in
     {
       # Steam Deck hardware
       jovian.devices.steamdeck.enable = true;
-      jovian.devices.steamdeck.enableVendorDrivers = true;
+      jovian.steamos.enableVendorMesa = true;
       jovian.hardware.has.amd.gpu = true;
 
       nixpkgs.overlays = lib.mkAfter [

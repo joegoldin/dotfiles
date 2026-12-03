@@ -10,15 +10,18 @@ let
   packageSets = lib.genAttrs config.systems (
     system:
     let
-      stable = import inputs.nixpkgs {
-        inherit system;
-        overlays = builtins.attrValues config.flake.overlays;
-        config = {
-          allowUnfree = true;
-          allowUnsupportedSystem = true;
-          experimental-features = "nix-command flakes";
+      mkSystemPackages =
+        nixpkgs:
+        import nixpkgs {
+          inherit system;
+          overlays = builtins.attrValues config.flake.overlays;
+          config = {
+            allowUnfree = true;
+            allowUnsupportedSystem = true;
+            experimental-features = "nix-command flakes";
+          };
         };
-      };
+      stable = mkSystemPackages inputs.nixpkgs;
       unstable = import inputs.nixpkgs-unstable {
         inherit system;
         overlays = (import ./_overlays { inherit inputs packageSets; }).unstableOverlays;
@@ -33,6 +36,8 @@ let
     in
     {
       inherit stable unstable mkCustomPackages;
+      # Malenia needs unstable for the whole OS, not just for leaf packages.
+      unstableSystem = mkSystemPackages inputs.nixpkgs-unstable;
       plain = inputs.nixpkgs.legacyPackages.${system};
       customPackages = mkCustomPackages stable;
     }
