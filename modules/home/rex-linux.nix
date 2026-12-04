@@ -8,7 +8,10 @@
       ...
     }:
     let
-      package = inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      system = pkgs.stdenv.hostPlatform.system;
+      rune = inputs.rex-rune;
+      runePkgs = rune.inputs.nixpkgs.legacyPackages.${system};
+      package = runePkgs.callPackage ./_rex/rune-package.nix { } rune.packages.${system}.default;
       ghostty = (import ./ghostty/_settings.nix { inherit lib; }).baseSettings;
     in
     lib.mkIf pkgs.stdenv.hostPlatform.isLinux {

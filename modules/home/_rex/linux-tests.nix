@@ -6,11 +6,18 @@ let
     name = "rex-rune";
     outPath = "/test/rex-rune";
     meta.mainProgram = "rex-rune";
-    overrideAttrs = _: package;
+    override = _: package;
   };
   module =
     (import ../rex-linux.nix {
-      inputs.rex-rune.packages.x86_64-linux.default = package;
+      inputs.rex-rune = {
+        inputs.nixpkgs.legacyPackages.x86_64-linux.callPackage = lib.callPackageWith {
+          inherit lib;
+          rustPlatform = { };
+          writeText = _: throw "The mock does not build Rex Rune";
+        };
+        packages.x86_64-linux.default = package;
+      };
     }).den.aspects.rex-linux.homeManager;
   linux = module {
     inherit lib;

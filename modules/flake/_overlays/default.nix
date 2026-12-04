@@ -44,6 +44,34 @@ let
 
       pythonPackagesExtensions = uPrev.pythonPackagesExtensions ++ [
         (pyFinal: pyPrev: {
+          # Remove these overrides once nixpkgs ships the fixed releases.
+          urllib3 =
+            if uPrev.lib.versionAtLeast pyPrev.urllib3.version "2.8.0" then
+              pyPrev.urllib3
+            else
+              pyPrev.urllib3.overridePythonAttrs (old: {
+                version = "2.8.0";
+                src = old.src.override {
+                  tag = "2.8.0";
+                  hash = "sha256-/EABIEAZDr5936K5Utjlx0nsGHWsHoimqC6dGDuOJAo=";
+                };
+                build-system = old.build-system ++ [ pyFinal.setuptools-scm ];
+              });
+
+          multidict =
+            if uPrev.lib.versionAtLeast pyPrev.multidict.version "6.9.1" then
+              pyPrev.multidict
+            else
+              pyPrev.multidict.overridePythonAttrs (old: {
+                version = "6.9.1";
+                src = old.src.override {
+                  tag = "v6.9.1";
+                  hash = "sha256-Xe8n3Y8x5fOS+xme5pKJuiiU6y+oXosZLoEA1Rkp+Qw=";
+                };
+                # Leak tests invoke `python -m coverage` directly, not pytest-cov.
+                nativeCheckInputs = old.nativeCheckInputs ++ [ pyFinal.coverage ];
+              });
+
           # 0.9.7 is still the latest release. Quote template names as Python
           # literals to fix CVE-2026-119716 until upstream ships a fixed release.
           pybars3 = pyPrev.pybars3.overridePythonAttrs (old: {
