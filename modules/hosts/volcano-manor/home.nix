@@ -5,7 +5,6 @@
     { ... }:
     {
       imports = [
-        ./_python.nix
         ./_plasma-panels.nix
       ];
 

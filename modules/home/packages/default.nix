@@ -21,7 +21,6 @@
         inherit pkgs lib unstable;
         extraPackages = config.custom.python.extraPackages;
       };
-      spritesModule = import ../_sprites.nix { inherit pkgs lib; };
 
       # Shared CLI packages for every host that imports modules/home/_hm;
       # including the cloud VMs. Heavier dev tooling shared between workstations
@@ -163,7 +162,6 @@
           unstable.playwright-driver
           unstable.playwright-driver.browsers
           customPackages.shopt-script
-          spritesModule.packages.sprite
         ];
       };
     in
@@ -176,7 +174,6 @@
 
       config = {
         home.packages = lib.flatten (lib.attrValues packageGroups);
-        home.activation.pythonPostInstall = pythonModule.pythonPostInstall;
 
         # Fish glue for tools this aspect installs, co-located so lean hosts
         # don't inherit abbrs for binaries they lack. Inert without fish.

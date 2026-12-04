@@ -10,6 +10,7 @@ let
           inherit isDarwin system;
           isLinux = !isDarwin;
         };
+        unstable.ghostty = "/test/ghostty";
         duti = "/test/duti";
       };
       config = {
@@ -25,14 +26,11 @@ let
           hm.dag.entryAfter = after: data: { inherit after data; };
         };
       };
-      ghostty =
-        (import ./default.nix {
-          inputs.ghostty.packages.${system}.default = config.programs.ghostty.package;
-        }).den.aspects.ghostty.homeManager
-          args;
+      ghostty = (import ./default.nix { }).den.aspects.ghostty.homeManager args;
     in
     {
       terminal = ghostty.home.sessionVariables.TERMINAL or null;
+      package = ghostty.programs.ghostty.package or null;
       enabled = ghostty.programs.ghostty.enable or false;
     };
   macHomebrew =
@@ -62,6 +60,7 @@ let
       hm.dag.entryAfter = after: data: { inherit after data; };
     };
     pkgs = { };
+    customPackages = { };
   };
   menu =
     if host ? xdg.dataFile."kio/servicemenus/terminal-actions.desktop" then
@@ -97,6 +96,10 @@ lib.runTests {
   testDarwinTerminal = {
     expr = darwin.terminal;
     expected = null;
+  };
+  testLinuxPackage = {
+    expr = linux.package;
+    expected = "/test/ghostty";
   };
   testLinuxEnabled = {
     expr = linux.enabled;

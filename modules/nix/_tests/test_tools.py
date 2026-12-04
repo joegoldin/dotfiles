@@ -19,12 +19,15 @@ class ToolRecipes(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.work = Path(self.tmp.name)
         shutil.copy(ROOT / "Justfile", self.work / "Justfile")
+        (self.work / "modules/nix").mkdir(parents=True)
+        shutil.copy(ROOT / "modules/nix/_update-packages.py", self.work / "modules/nix")
         self.log = self.work / "calls"
         self.bin = self.work / "bin"
         self.bin.mkdir()
         self.env = os.environ | {
             "PATH": f"{self.bin}:{os.environ['PATH']}",
             "CALL_LOG": str(self.log),
+            "TARGETS": '{"example":{"args":[],"hook":null},"broken":{"args":[],"hook":null}}',
         }
         for name in ("nix", "nix-fast-build", "nix-update", "sudo"):
             script = self.bin / name
@@ -32,7 +35,8 @@ class ToolRecipes(unittest.TestCase):
                 "#!/usr/bin/env bash\n"
                 'printf "%s\\n" "$(basename "$0") $*" >> "$CALL_LOG"\n'
                 'case "$(basename "$0")" in\n'
-                '  nix) if [[ "$*" == *"flake check"* ]]; then exit "${VALIDATE_RC:-0}"; fi ;;\n'
+                '  nix) if [[ "$*" == *"flake check"* ]]; then exit "${VALIDATE_RC:-0}"; fi; '
+                'if [[ "$*" == *builtins.currentSystem* ]]; then echo x86_64-linux; elif [[ "$*" == *".#packages."* ]]; then echo "$TARGETS"; fi ;;\n'
                 '  nix-fast-build) exit "${BUILD_RC:-0}" ;;\n'
                 '  nix-update) [[ "$*" != *broken* ]] || exit 1 ;;\n'
                 "esac\n"
@@ -78,12 +82,17 @@ class ToolRecipes(unittest.TestCase):
     def test_update_uses_installed_tool(self):
         result = self.run_recipe("update-pkgs", "example")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.calls(), ["nix-update --flake example"])
+        self.assertEqual([c for c in self.calls() if c.startswith("nix-update ")], ["nix-update --flake example"])
 
     def test_update_failure_continues_but_fails_recipe(self):
         result = self.run_recipe("update-pkgs", "broken", "example")
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.calls(), ["nix-update --flake broken", "nix-update --flake example"])
+        self.assertEqual([c for c in self.calls() if c.startswith("nix-update ")], ["nix-update --flake broken", "nix-update --flake example"])
+
+    def test_update_discovers_new_output(self):
+        result = self.run_recipe("update-pkgs", TARGETS='{"new-package":{"args":[],"hook":null}}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("nix-update --flake new-package", self.calls())
 
     def test_gc_defaults_to_preview_without_pruning_generations(self):
         result = self.run_recipe("nix-gc-fast")

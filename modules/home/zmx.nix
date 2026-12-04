@@ -5,17 +5,9 @@
 # every NixOS box through modules/flake/_core-packages.nix.
 _: {
   den.aspects.zmx.homeManager =
-    { customPackages, ... }:
+    { pkgs, ... }:
     {
-      home.packages = [ customPackages.zmx ];
-
-      # Sourced at completion-load time so completions always match the
-      # installed zmx (upstream-recommended setup).
-      xdg.configFile."fish/completions/zmx.fish".text = ''
-        if type -q zmx
-          zmx completions fish | source
-        end
-      '';
+      home.packages = [ pkgs.unstable.zmx ];
 
       # Fish port of the upstream fzf session picker: Enter attaches to the
       # highlighted session, Ctrl-N (or Enter on no match) creates a session
@@ -29,7 +21,7 @@ _: {
               set -l name (string replace -r '.*name=' "" -- $fields[1])
               set -l pid (string replace -r '.*pid=' "" -- $fields[2])
               set -l clients (string replace -r '.*clients=' "" -- $fields[3])
-              set -l dir (string replace -r '.*start_dir=' "" -- $fields[5])
+              set -l dir (string replace -r '^cwd=' "" -- $fields[5])
               set -a display (printf '%-20s  pid:%-8s  clients:%-2s  %s' $name $pid $clients $dir)
           end
 

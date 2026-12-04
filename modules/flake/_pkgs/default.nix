@@ -1,8 +1,6 @@
 # Custom packages, that can be defined similarly to ones from nixpkgs
 # You can build them using 'nix build .#example'
 pkgs: {
-  blip-caption = pkgs.callPackage ./blip-caption.nix { };
-
   calagopus-wings = pkgs.callPackage ./calagopus-wings.nix { };
 
   mac-app-util = pkgs.callPackage ./mac-app-util { };
@@ -36,11 +34,7 @@ pkgs: {
       ;
   };
 
-  hyprwhspr = pkgs.callPackage ./hyprwhspr { };
-
   litra = pkgs.callPackage ./litra.nix { };
-
-  lotion = pkgs.callPackage ./lotion { };
 
   mkWindowsApp = pkgs.callPackage ./mkwindowsapp { };
 
@@ -59,6 +53,4 @@ pkgs: {
     done
     shopt $args;
   '';
-
-  zmx = pkgs.callPackage ./zmx.nix { };
 }

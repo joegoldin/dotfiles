@@ -1,20 +1,12 @@
-# ML packages for macOS (pre-built torch binaries + MLX)
-{ pkgs, lib, ... }:
-let
-  inherit (pkgs) unstable;
-  customPackages = import ../../home/_python/custom-pypi-packages.nix {
-    inherit pkgs lib;
-    pythonBase = unstable.python3;
-  };
-in
+# ML packages for macOS (including prebuilt Torch and Metal-enabled MLX).
 {
   custom.python.extraPackages =
     ps: with ps; [
       datasets
+      mlx-bin
       scikit-learn
       torch-bin
       torchvision-bin
       transformers
-      customPackages.mlx
     ];
 }

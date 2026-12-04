@@ -7,13 +7,13 @@
 # profile). zmx is session persistence for SSH work — the lean servers are
 # exactly where it matters (shell integration lives in modules/home/zmx.nix).
 # Imported into every NixOS host via den.default.nixos.imports.
-{ pkgs, customPackages, ... }:
+{ pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
     btop
     gping
     iputils
-    customPackages.tailcat # from the customPackages provider; torrent adds it in its own system file
-    customPackages.zmx
+    unstable.tailcat
+    unstable.zmx
   ];
 }

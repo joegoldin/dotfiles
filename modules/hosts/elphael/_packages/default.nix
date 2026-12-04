@@ -1,6 +1,4 @@
-# Packages unique to elphael; shared linux-workstation packages live in
-# modules/home/_hm/packages/linux-workstation.nix, cross-platform tools in
-# modules/home/_hm/packages/{default,workstation}.nix.
+# Elphael-only packages. Shared workstation packages live in modules/home/packages/.
 {
   pkgs,
   customPackages,
@@ -10,7 +8,6 @@
 let
   inherit (pkgs) unstable;
   goModule = import ../../../home/_go.nix { inherit pkgs lib; };
-  appImagePackages = import ../../../home/_appimages.nix { inherit pkgs; };
 
   # UnityShaderCompiler links against libtinfo.so.6. nixpkgs ships that name as
   # a symlink to libncursesw.so.6.6, whose SONAME is libncursesw.so.6, so the
@@ -34,7 +31,6 @@ let
   packageGroups = with pkgs; {
     cli = [
       goModule.packages.claude-squad
-      customPackages.blip-caption
       bubblewrap
       gcc15
       glibc
@@ -46,6 +42,7 @@ let
 
     gui = [
       affinity-v3
+      unstable.bambu-studio
       unstable.audacity
       cameractrls-gtk3
       unstable.darktable
@@ -55,10 +52,8 @@ let
       # (inputs.fusion-360-flake) and ship in the closure, so this is installed
       # by `just switch` rather than on first launch.
       customPackages.fusion360
-      # hyprwhspr
       unstable.jellyfin-desktop
       unstable.kdePackages.kdenlive
-      customPackages.lotion
       unstable.obsidian
       unstable.openshot-qt
       qdirstat # graphical disk usage analyzer
@@ -79,7 +74,6 @@ let
         extraPkgs = ps: [
           ps.sqlite
           libtinfo-compat
-          customPackages.blip-caption
         ];
       })
       typora
@@ -106,7 +100,7 @@ in
     ./flatpak.nix
   ];
 
-  home.packages =
-    lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (lib.flatten (lib.attrValues packageGroups))
-    ++ appImagePackages;
+  home.packages = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (
+    lib.flatten (lib.attrValues packageGroups)
+  );
 }

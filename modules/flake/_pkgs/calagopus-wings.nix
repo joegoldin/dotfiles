@@ -34,6 +34,8 @@ stdenvNoCC.mkDerivation {
     inherit (src) hash;
   };
 
+  passthru.dotfilesUpdateHook = "modules/flake/_pkgs/update-wings.py";
+
   dontUnpack = true;
   dontStrip = true; # upstream ships it stripped + static-pie
 

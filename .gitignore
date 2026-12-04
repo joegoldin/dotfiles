@@ -1,5 +1,4 @@
 # devenv
-.devenv# Devenv
 .devenv*
 devenv.local.nix
 
@@ -17,9 +16,12 @@ __pycache__/
 # macOS
 .DS_Store
 .Trash
-result
 
-# ai-gen docs
+# Nix build outputs
+result
+/result-*
+
+# Local working notes
 docs/
 
 # per-machine build-time history (local, not synced to secrets)

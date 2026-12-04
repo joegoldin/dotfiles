@@ -9,7 +9,6 @@ in
     {
       lib,
       pkgs,
-      customPackages,
       ...
     }:
     {
@@ -64,7 +63,7 @@ in
         mosh
         nh
         nixos-rebuild-ng
-        customPackages.tailcat # every other host gets this via _core-packages.nix (nixos-only)
+        unstable.tailcat # every other host gets this via _core-packages.nix (nixos-only)
         wget
         inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
         # Xcode and iOS SDKs are managed with Apple's installer, not Nix.

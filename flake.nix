@@ -29,12 +29,6 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     # Shared policy lives in modules/flake/package-sets.nix.
 
-    # Track Atuin releases independently of nixpkgs (Threads fixes land quickly).
-    atuin = {
-      url = "github:atuinsh/atuin/v18.24.6";
-      flake = false;
-    };
-
     # Zen Bonsai (the Zen fork) built from source via buildMozillaMach. Tracks the default branch (`dev`),
     # which is now the product branch: upstream Zen plus the tree-style-tabs
     # work that upstream declined, merged in rather than staged on a generated
@@ -58,17 +52,6 @@
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
-    };
-
-    # ClearURLs built from the fork's `patched` branch (upstream master + PR
-    # #514 fixing the padded-hash-fragment bug that breaks Claude/OpenAI magic
-    # links, + PR #516 per-site disable). Packaged as an unsigned XPI by the
-    # zen module and force-installed from the store; drop this input and
-    # restore the AMO install_url in _addons.nix once upstream ships a release
-    # containing #514 (> 1.27.3).
-    clearurls-src = {
-      url = "github:joegoldin/ClearURLs-Addon/patched";
-      flake = false;
     };
 
     # ── Core framework ─────────────────────────────────────────────────────
@@ -215,13 +198,6 @@
 
     # ── Development tools ──────────────────────────────────────────────────
     git-hooks.url = "github:cachix/git-hooks.nix";
-    # tailcat: netcat over Tailscale's data plane (WireGuard + magicsock +
-    # DERP), no control plane or account needed
-    tailcat = {
-      url = "github:tailscale/tailcat";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
 
     # ── ML / GPU compute ────────────────────────────────────────────────────
     # tinygrad with ROCm/CUDA support
@@ -261,8 +237,6 @@
       # the Fusion prefix.
       inputs.erosanix.inputs.flake-compat.url = "github:NixOS/flake-compat";
     };
-    # Ghostty terminal
-    ghostty.url = "github:ghostty-org/ghostty";
     # Gram publishes source, not a flake. Keep the editor and its extension builders pinned separately.
     gram = {
       url = "git+https://codeberg.org/GramEditor/gram?ref=main&shallow=1";
@@ -283,14 +257,6 @@
     };
 
     # ── Claude / LLM tooling ───────────────────────────────────────────────
-    # LLM agent tools (claude-code, codex, antigravity)
-    llm-agents.url = "github:numtide/llm-agents.nix";
-    # declarative MCP server configuration
-    mcps = {
-      url = "github:roman/mcps.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
     # Shared agent profiles; bump with `nix flake update agent-skills`.
     agent-skills = {
       url = "github:joegoldin/agent-skills";

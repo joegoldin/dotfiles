@@ -13,20 +13,20 @@
   addonPath,
 }:
 let
-  version = "0.22.0";
+  version = "0.24.3";
 
   src = fetchFromGitHub {
     owner = "drandyhaas";
     repo = "KiCadRoutingTools";
     tag = "v${version}";
-    hash = "sha256-ANubFsuIc4Wd3SZhxZVK0ASohxlKrfObKTk1TBThdNE=";
+    hash = "sha256-zTh5NM8jF5QqDUZzVi23wWeq02wgVJPXL25dGgjDa/E=";
   };
 
   router = rustPlatform.buildRustPackage {
     pname = "kicad-grid-router";
     inherit version src;
     sourceRoot = "source/rust_router";
-    cargoHash = "sha256-Bi7xSMHnBLqdtDC77LpTG4DjBbZW/P2W10PFgOFVTKc=";
+    cargoHash = "sha256-MrQHRqLHnBY90Eyjx72J6o0w8zuXPIWW18ajEjMkpDc=";
 
     nativeBuildInputs = [ python3 ];
     PYO3_PYTHON = python3.interpreter;
@@ -68,6 +68,19 @@ stdenvNoCC.mkDerivation {
     shapely
   ];
 
+  # The pinned Shapely module reports 0+unknown. Use its distribution version
+  # only if the file Python actually imported belongs to that distribution.
+  postPatch = ''
+    substituteInPlace py_router/startup_checks.py \
+      --replace-fail "    return (getattr(module, '__version__', None)," "    if pip_name == 'shapely' and module.__version__ == '0+unknown':
+            from importlib.metadata import distribution
+            from os.path import samefile
+            dist = distribution('shapely')
+            if samefile(module.__file__, dist.locate_file('shapely/__init__.py')):
+                return dist.version, module.__file__
+        return (getattr(module, '__version__', None),"
+  '';
+
   buildPhase = ''
     runHook preBuild
 
@@ -106,7 +119,7 @@ stdenvNoCC.mkDerivation {
       repair-planes = "py_router/repair_planes.py";
       bga-fanout = "py_router/bga_fanout.py";
       qfn-fanout = "py_router/qfn_fanout.py";
-      place-optimize = "py_placer/place_optimize.py";
+      place-simple = "py_placer/place_simple.py";
       place-fanout-clearance = "py_placer/place_fanout_clearance.py";
       check-drc = "py_router/check_drc.py";
       check-connected = "py_router/check_connected.py";

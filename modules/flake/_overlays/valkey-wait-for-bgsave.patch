@@ -1,0 +1,13 @@
+--- a/tests/test_commands.py
++++ b/tests/test_commands.py
+@@ -958,5 +958,9 @@
+     def test_bgsave(self, r):
+         assert r.bgsave()
+-        time.sleep(0.3)
++        deadline = time.monotonic() + 30
++        while r.info("persistence")["rdb_bgsave_in_progress"]:
++            if time.monotonic() >= deadline:
++                pytest.fail("first BGSAVE did not finish within 30 seconds")
++            time.sleep(0.05)
+         assert r.bgsave(True)
+ 

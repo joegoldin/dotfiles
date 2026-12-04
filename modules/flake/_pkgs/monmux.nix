@@ -19,6 +19,8 @@ buildGoModule (finalAttrs: {
     hash = "sha256-bfFg9CHCD72UGi+TwTOjugXddxQhW3v8KFeF7FLk4ok=";
   };
 
+  passthru.dotfilesUpdateArgs = [ "--version=branch=dotfiles/monmux" ];
+
   vendorHash = "sha256-komX1AmHt2NoF1x6xsNa2RFkfVzOXfYEMPhT0zwMxjw=";
   subPackages = [ "cmd/monmux" ];
 

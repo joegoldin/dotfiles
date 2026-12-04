@@ -6,6 +6,10 @@
 # Minimal devenv.nix
 {
   # https://devenv.sh/reference/options/
+  profiles = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    ml.module.packages = [ (import ./modules/ai/_ml-python.nix pkgs) ];
+  };
+
   cachix.enable = false;
   dotenv.enable = true;
 

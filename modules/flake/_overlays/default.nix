@@ -44,6 +44,12 @@ let
 
       pythonPackagesExtensions = uPrev.pythonPackagesExtensions ++ [
         (pyFinal: pyPrev: {
+          # The first asynchronous save can outlast the test's fixed sleep under build load.
+          valkey = pyPrev.valkey.overridePythonAttrs (old: {
+            patches =
+              (old.patches or [ ]) ++ uPrev.lib.optional (old.version == "6.1.1") ./valkey-wait-for-bgsave.patch;
+          });
+
           # Remove these overrides once nixpkgs ships the fixed releases.
           urllib3 =
             if uPrev.lib.versionAtLeast pyPrev.urllib3.version "2.8.0" then

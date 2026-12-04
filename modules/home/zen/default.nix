@@ -12,10 +12,7 @@ in
       ...
     }:
     let
-      addons = import ./_addons.nix {
-        inherit lib pkgs;
-        inherit (inputs) clearurls-src;
-      };
+      addons = import ./_addons.nix { inherit lib; };
 
       # Private container routing (Work container + Containerise site rules) lives in
       # the secrets submodule so the work domains stay out of the public dotfiles.
@@ -211,8 +208,6 @@ in
             Enabled = true;
             Locked = true;
           };
-          # Allow add-on updates; _addons.nix only pins the locally patched
-          # ClearURLs build so AMO cannot overwrite it.
           ExtensionUpdate = true;
           # Can be used to restrict domains per extension:
           # "restricted_domains": [
@@ -378,11 +373,7 @@ in
             # declarative add-ons activate without manual approval after migration.
             "extensions.autoDisableScopes" = 0;
 
-            # Accept unsigned add-ons: the self-built ClearURLs XPI (see
-            # clearurlsXpi in _addons.nix) carries no AMO signature. Only
-            # honored because our Zen is built with requireSigning = false
-            # (dev-edition behavior); stock release Firefox ignores this pref.
-            "xpinstall.signatures.required" = false;
+            "xpinstall.signatures.required" = true;
 
             # Disable middle-click paste from PRIMARY selection. Firefox has its
             # own pref independent of GTK's gtk-enable-primary-paste.

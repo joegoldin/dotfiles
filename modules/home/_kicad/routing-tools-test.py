@@ -32,7 +32,8 @@ from kicad_routing_plugin.deps_check import _missing_packages
 from kicad_routing_plugin.action_plugin import KiCadRoutingToolsPlugin
 from kicad_routing_plugin.swig_gui import RoutingDialog
 
-assert not _missing_packages(), "Plugin would offer a runtime pip install"
+blocking, optional = _missing_packages()
+assert not (blocking or optional), (blocking, optional)
 assert issubclass(RoutingDialog, wx.Dialog)
 plugin = KiCadRoutingToolsPlugin()
 assert plugin.GetName() == "KiCadRoutingTools"

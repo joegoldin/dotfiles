@@ -25,7 +25,6 @@ in
       den.aspects.numtide-cache
       den.aspects.howdy
       den.aspects.microvm-host
-      den.aspects.krun
       den.aspects.oomd
       den.aspects.earlyoom
       den.aspects."1password-browsers"
@@ -55,7 +54,6 @@ in
         inputs.desk-phone.nixosModules.default
         inputs.lanzaboote.nixosModules.lanzaboote
         ./_hardware-configuration.nix
-        # ./_hyprwhspr.nix  # disabled: underscored so import-tree skips it
       ];
 
       assertions = [

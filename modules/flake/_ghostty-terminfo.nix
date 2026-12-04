@@ -1,5 +1,12 @@
-# Shared by NixOS and nix-darwin; no Ghostty GUI or Zig build on remote hosts.
+# Only install terminal descriptions on hosts without the GUI.
 { pkgs, ... }:
 {
-  environment.systemPackages = [ (pkgs.callPackage ./_pkgs/ghostty-terminfo.nix { }) ];
+  environment.systemPackages = [
+    (
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        pkgs.unstable.ghostty-bin.terminfo
+      else
+        pkgs.unstable.ghostty.terminfo
+    )
+  ];
 }

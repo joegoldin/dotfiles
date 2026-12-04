@@ -268,7 +268,7 @@ deploy-dectus IP USER="ubuntu":
     @echo "✅  Deployed to dectus VPS!"
 
 # For encrypted servers, UNLOCK_SECRETS_DIR points at a securely staged copy
-# of that target's enrolled /etc/secrets/initrd (see modules/services/tailnet-unlock.md).
+# of that target's enrolled /etc/secrets/initrd (see modules/services/tailnet-unlock.nix).
 # Require the state before running the destructive installer.
 # erdtree is a Dell w/ a Broadcom BCM57800 NIC: the stock nixos-anywhere kexec
 # image lacks bnx2x firmware, so the installer boots but never gets network
@@ -619,20 +619,6 @@ bake-scarab-image out="scarab-sd.img" img="" item="Crawler RasPi Nixos SSH Key" 
 secret *args:
     @secret-helper {{ args }}
 
-# Add PyPI packages to the custom python set
-[unix]
-setup-python-packages packages='':
-    @echo "🔄  Setting up Python packages..."
-    @setup-python-packages {{ packages }}
-    @echo "✅  Python packages setup!"
-
-# Bump versions/hashes of the custom PyPI package set
-[unix]
-update-python-packages:
-    @echo "🔄  Updating Python packages..."
-    @update-python-packages
-    @echo "✅  Python packages updated!"
-
 # ── Repo checks & maintenance ──────────────────────────────────────────────
 
 # Validate flake outputs, then evaluate/build this system's checks in parallel.
@@ -707,44 +693,32 @@ flake-update:
     {{ with_github_auth }} nix "${nixflags[@]}" flake update
     echo "✅  Flake updated!"
 
-# Bump custom flake packages (modules/flake/_pkgs) to latest upstream + refresh
-# hashes via nix-update. No args = the curated AUTO list; pass names to target
-# specific ones (e.g. `just update-pkgs blip-caption lotion`). Deliberately-pinned
-# packages are excluded on purpose — see the notes in the recipe.
+# Discover local release packages; selectors restrict the update to particular outputs.
 [unix]
+[positional-arguments]
 update-pkgs *names:
     #!/usr/bin/env bash
-    set -uo pipefail
-    # Track upstream releases cleanly (nix-update does version discovery + the
-    # src hash + cargoHash/vendorHash/npmDepsHash where present).
-    auto=(blip-caption hyprwhspr lotion plasma-applet-netspeed plasma-applet-resources-monitor)
-    # NOT auto-updated (edit the list above to change):
-    #   sunfounder-*, mac-app-util, mkWindowsApp       – hardware libs / vendored tooling
-    #   calagopus-wings                                – fetchurl asset; bump by hand
-    #   zmx                                            – nix-update bumps src+version, but its
-    #     zigDeps FOD (outputHash) is NOT rehashed. To update: run
-    #     `nix-update --flake zmx`, then `just build` and paste the
-    #     "got: sha256-…" from the zigDeps failure into modules/flake/_pkgs/zmx.nix.
-    targets=({{ names }})
-    [[ ${#targets[@]} -eq 0 ]] && targets=("${auto[@]}")
-    fails=()
-    for p in "${targets[@]}"; do
-      echo "⬆️   $p"
-      nix-update --flake "$p" || fails+=("$p")
-    done
-    if [[ ${#fails[@]} -gt 0 ]]; then
-      echo "⚠️   nix-update couldn't finish: ${fails[*]} (custom FOD hash or manual bump needed)"
-      exit 1
-    else
-      echo "✅  package update pass complete — review the diff, then \`just build\`"
-    fi
+    set -euo pipefail
+    python3 modules/nix/_update-packages.py nix "$@"
 
-# Full update sweep: flake inputs (+ Firefox hash pin), custom nix packages, and
-# custom Python packages, then a non-activating build to catch breakage. Leaves
-# a dirty tree on purpose — review the diff, then `just switch` and commit.
-[unix]
-update-all: flake-update update-pkgs update-python-packages build
-    @echo "✅  Update sweep built. Review the diff, then: just switch"
+# Inspect the Linux update plan without fetching releases or installing anything.
+[linux]
+update-plan:
+    @python3 modules/nix/_update-packages.py plan
+
+# Update the current Linux user's independently installed tools, not system services.
+[linux]
+update-user-tools:
+    @python3 modules/nix/_update-packages.py user
+
+# Build before touching user-managed installations. Does not switch NixOS.
+[linux]
+update-all: flake-update update-pkgs build update-user-tools
+    @echo "Update sweep complete. Review the diff before switching."
+
+[macos]
+update-all: flake-update update-pkgs build
+    @echo "Update sweep built. Review the diff before switching."
 
 # Garbage-collect old generations and store paths.
 # nh clean can't delete the root-owned system profile without elevation and

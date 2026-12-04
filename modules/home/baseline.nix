@@ -5,16 +5,20 @@
 #
 # git/fish/gh/gpg/starship are NOT listed here; they ride on the joe user
 # aspect and reach every den host already.
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects.home-baseline = {
+    # The shared MCP module needs both option schemas even when the CLIs are disabled.
+    homeManager.imports = with inputs.agent-skills.homeManagerModules; [
+      codex
+      antigravity
+    ];
+
     includes = [
       den.aspects."1password"
       den.aspects.binary-caches
       den.aspects.cli-packages
       den.aspects.claude
-      den.aspects.antigravity
-      den.aspects.codex
       den.aspects.mcp
       den.aspects.auto-mode
       den.aspects.notify

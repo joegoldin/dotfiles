@@ -15,7 +15,7 @@
         assert !(pkgs ? audiomemo);
         assert pkgs.unstable.hello.drvPath == packageSets.${system}.unstable.hello.drvPath;
         assert customPackages.audiomemo.drvPath == inputs.audiomemo.packages.${system}.audiomemo.drvPath;
-        assert customPackages.tailcat.doCheck == false;
+        assert !(customPackages ? tailcat || customPackages ? zmx || customPackages ? llm-agents);
         assert pkgs.config.allowUnfree && pkgs.config.allowUnsupportedSystem;
         pkgs.runCommand "package-set-tests" { } ''
           touch "$out"

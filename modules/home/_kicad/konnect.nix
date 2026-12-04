@@ -23,21 +23,31 @@
   addonPath,
 }:
 let
-  version = "0.11.0-unstable-2026-08-27";
+  version = "0.13.0";
 
   src = fetchFromGitHub {
     owner = "mixelpixx";
     repo = "Konnect";
-    # 0.11.0 is only tagged in Cargo.toml; the newest git tag is v0.9.0.
-    rev = "dbd2948890eb6781d1df3a8343b2a813b33bbb10";
-    hash = "sha256-BGLa51tec5d84wJU8i4Mt9nCIeTAZrk9ZBemGthzlJc=";
+    tag = "v${version}";
+    hash = "sha256-8grXUwq5L25TFBSylB36yAaEPfNV7dos9kf+1UH6xDg=";
   };
 
   konnect = rustPlatform.buildRustPackage {
     pname = "konnect";
     inherit version src;
 
-    cargoHash = "sha256-4PVbPyw+uYYW5P6UFdWjZlyB48Ul2RT57LeGixH3VJ0=";
+    # Refresh the HTTP/TLS stack used for component-data downloads.
+    cargoPatches = [ ./konnect-network-lock.patch ];
+    cargoHash = "sha256-NvN60GsrXqSVT7rXDRyTeSG7YT7cx7pueOjm4aoO4Mg=";
+
+    # LCSC requires a User-Agent and now returns the URL in pdfUrl.
+    postPatch = ''
+      substituteInPlace crates/konnect-core/src/tools/integration.rs \
+        --replace-fail 'client.get(url).send()' \
+          'client.get(url).header("User-Agent", "Konnect/${version}").send()' \
+        --replace-fail '.pointer("/result/dataManualUrl")' \
+          '.pointer("/result/pdfUrl").filter(|v| v.is_string()).or_else(|| json_resp.pointer("/result/dataManualUrl"))'
+    '';
 
     nativeBuildInputs = [
       cmake

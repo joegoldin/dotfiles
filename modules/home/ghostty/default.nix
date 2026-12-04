@@ -1,8 +1,4 @@
-{ inputs, ... }:
-let
-  ghostty = inputs.ghostty;
-in
-{
+_: {
   den.aspects.ghostty.homeManager =
     {
       config,
@@ -18,7 +14,7 @@ in
 
       programs.ghostty = {
         enable = true;
-        package = ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        package = pkgs.unstable.ghostty;
         enableBashIntegration = true;
         enableFishIntegration = true;
         enableZshIntegration = false;

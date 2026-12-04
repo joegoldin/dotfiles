@@ -16,14 +16,7 @@ in
       ...
     }:
     let
-      atuin = pkgs.unstable.atuin.overrideAttrs (_: {
-        version = (lib.importTOML "${inputs.atuin}/Cargo.toml").workspace.package.version;
-        src = inputs.atuin;
-        cargoHash = "sha256-eB0HHlrHdttJB7DYo68c6hGeqAiMj/b9zS/9eZLw1hM=";
-        # The close_fds tests dup2 onto fixed descriptor numbers, which can
-        # close descriptors owned by other tests in the same process.
-        RUST_TEST_THREADS = "1";
-      });
+      inherit (pkgs.unstable) atuin;
 
       # The AI server rejects requests without its bearer token. atuin reads
       # any setting from ATUIN_<SECTION>__<KEY>, so inject ai.api_token from
@@ -45,7 +38,6 @@ in
     {
       programs.atuin = {
         enable = true;
-        # Keep nixpkgs' build/tests, with the independently pinned upstream source.
         package = atuinWithAiToken;
         enableFishIntegration = true;
         enableBashIntegration = true;

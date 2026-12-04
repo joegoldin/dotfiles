@@ -6,8 +6,7 @@
 #                zip into the wrapper's stock data path (see ./_kicad/*.nix)
 #   libraries -> a 3rdparty tree in the store plus generated global lib tables,
 #                which is what the PCM would have written by hand
-{ ... }:
-{
+_: {
   den.aspects.kicad.homeManager =
     {
       pkgs,
@@ -37,10 +36,7 @@
       konnect = callAddon ./_kicad/konnect.nix { };
       routingTools = callAddon ./_kicad/routing-tools.nix { };
 
-      freeroutingZip = unstable.fetchurl {
-        url = "https://github.com/freerouting/freerouting/raw/master/integrations/KiCad/kicad-freerouting-2.3.0.zip";
-        hash = "sha256-qzIFRw7Iyc7i36cBhWfv/kz1aa1ir16N2Z1f0j7IgZ4=";
-      };
+      freeroutingZip = "${unstable.freerouting.src}/integrations/KiCad/kicad-freerouting-${unstable.freerouting.version}.zip";
 
       addons = [
         # AI assistant control of the board over MCP; built from source, since
@@ -58,10 +54,10 @@
         # cross-highlights BOM rows against the board.
         (callAddon ./_kicad/pcm-plugin.nix {
           pname = "interactive-html-bom";
-          version = "2.11.2";
+          version = "2.12.0";
           pcmZip = unstable.fetchurl {
-            url = "https://github.com/openscopeproject/InteractiveHtmlBom/releases/download/v2.11.2/InteractiveHtmlBom_v2.11.2_pcm.zip";
-            hash = "sha256-vIIgewdTJY2kd5xNZQynFaRE0NjUWjpdjQKxHIYpWn8=";
+            url = "https://github.com/openscopeproject/InteractiveHtmlBom/releases/download/v2.12.0/InteractiveHtmlBom_v2.12.0_pcm.zip";
+            hash = "sha256-3mT1943Nuf/nRFmeMQx5Mw0tnbqLdMy5aPkWl5BonLU=";
           };
           description = "Interactive HTML BOM generator for KiCad boards";
           homepage = "https://github.com/openscopeproject/InteractiveHtmlBom";
@@ -134,11 +130,17 @@
         # vendor library downloads into your own symbol and footprint libs.
         (callAddon ./_kicad/pcm-plugin.nix {
           pname = "impart";
-          version = "2026.10.12";
+          version = "2026.10.20";
           pcmZip = unstable.fetchurl {
-            url = "https://github.com/Steffen-W/Import-LIB-KiCad-Plugin/releases/download/2026.10.12/Import-LIB-KiCad-Plugin.zip";
-            hash = "sha256-g+vNhqDJjvaCk+1mRt5RJYIbg7zcgP+g7j9crNAzBts=";
+            url = "https://github.com/Steffen-W/Import-LIB-KiCad-Plugin/releases/download/2026.10.20/Import-LIB-KiCad-Plugin.zip";
+            hash = "sha256-hD1EOVxiwY0s8H5PWCRM9U6GHsZ9bwYsr7hM4iFVrIc=";
           };
+          # The release opens a log next to the plugin; the store is read-only.
+          patchScript = ''
+            substituteInPlace plugins/__init__.py \
+              --replace-fail 'log_file = plugin_dir / "plugin_fallback.log"' \
+                'log_file = Path.home() / ".local" / "state" / "kicad-impart" / "plugin.log"'
+          '';
           description = "Importer for SnapEDA, Ultra Librarian and EasyEDA library downloads";
           homepage = "https://github.com/Steffen-W/Import-LIB-KiCad-Plugin";
           license = lib.licenses.gpl3Only;
@@ -196,20 +198,6 @@
           license = lib.licenses.gpl2Only;
         })
 
-        # Exporter half of the Blender render workflow; the Blender-side
-        # addon is installed in Blender, not here.
-        (callAddon ./_kicad/pcm-plugin.nix {
-          pname = "pcb2blender";
-          version = "2.17.1";
-          pcmZip = unstable.fetchurl {
-            url = "https://github.com/30350n/pcb2blender/releases/download/v2.17.1-k9.0-b4.2lts/pcb2blender_exporter_v2-17-1_k9-0.zip";
-            hash = "sha256-FgATO6+lX+Qi6DDKAAAwMOKoKOxdxBy893pAWdDxAME=";
-          };
-          description = "Exporter feeding the pcb2blender Blender addon for board renders";
-          homepage = "https://github.com/30350n/pcb2blender";
-          license = lib.licenses.gpl3Only;
-        })
-
         # Ground stitching and board-edge fencing, for the RF and
         # high-speed work.
         (callAddon ./_kicad/pcm-plugin.nix {
@@ -226,23 +214,25 @@
 
         (callAddon ./_kicad/pcm-plugin.nix {
           pname = "viafence";
-          version = "1.0.2";
+          version = "1.1.0";
           pcmZip = unstable.fetchurl {
-            url = "https://github.com/ozzysv/ViaFence/releases/download/1.0.2/via_fence_1.0.2.zip";
-            hash = "sha256-wR2gdFLu3kT2f1xiz4/eh33hSBlukDsDmo+qQdbgjQ4=";
+            url = "https://github.com/ozzysv/ViaFence/releases/download/1.1.0/via_fence_v.1.1.0.zip";
+            hash = "sha256-epW5Z1H03CRTuHzNKruvNmcvlu1wBc/f5yykDq9GDDY=";
           };
           description = "Generate via fences along tracks and board outlines";
           homepage = "https://github.com/ozzysv/ViaFence";
           license = lib.licenses.gpl3Only;
         })
 
-        # The autorouter button in the PCB editor. Upstream bundles its own
-        # 2.3.0 jar in the package, so this is independent of the `freerouting`
-        # CLI below; it wants java 25 or newer, which the wrapper supplies.
+        # Keep the PCB editor integration in step with the packaged CLI.
         (callAddon ./_kicad/pcm-plugin.nix {
           pname = "freerouting";
-          version = "2.3.0";
+          inherit (unstable.freerouting) version;
           pcmZip = freeroutingZip;
+          patchScript = ''
+            cp ${unstable.freerouting}/share/freerouting/freerouting-executable.jar \
+              plugins/jar/freerouting-${unstable.freerouting.version}.jar
+          '';
           description = "Freerouting autorouter, driven from the PCB editor";
           homepage = "https://github.com/freerouting/freerouting";
           license = lib.licenses.gpl3Only;
@@ -262,10 +252,10 @@
 
         (unstable.callPackage ./_kicad/pcm-library.nix {
           pname = "espressif";
-          version = "3.2.1";
+          version = "4.0.0";
           pcmZip = unstable.fetchurl {
-            url = "https://github.com/espressif/kicad-libraries/releases/download/3.2.1/espressif-kicad-addon.zip";
-            hash = "sha256-klHZOKLyWtFCSVk4KuMZGLIp0bjp3mNNrX+H5BFbFPk=";
+            url = "https://github.com/espressif/kicad-libraries/releases/download/4.0.0/espressif-kicad-addon.zip";
+            hash = "sha256-1L9moFyUshOKb7x3AVaWG6TTFyhEjsIdzu3/E5BJM20=";
           };
           identifier = "com.github.espressif.kicad-libraries";
           description = "Espressif symbols, footprints and 3D models for KiCad";
@@ -300,21 +290,11 @@
         })
       ];
 
-      # Konnect finds a router jar by walking $KICAD10_3RD_PARTY for a file
-      # matching *freerouting*.jar -- there is no setting for the path -- so
-      # put one where that walk reaches it. It is the addon's bundled 2.3.0
-      # rather than the nixpkgs CLI's 2.2.4 because only 2.3.0 answers the MCP
-      # handshake Konnect probes for (27 routing tools instead of none).
-      freeroutingJar =
-        unstable.runCommand "kicad-3rdparty-freerouting"
-          {
-            nativeBuildInputs = [ unstable.unzip ];
-          }
-          ''
-            mkdir -p $out/freerouting
-            unzip -p ${freeroutingZip} plugins/jar/freerouting-2.3.0.jar \
-              > $out/freerouting/freerouting.jar
-          '';
+      # Konnect searches the third-party tree for a jar; share the stock CLI build.
+      freeroutingJar = unstable.runCommand "kicad-3rdparty-freerouting" { } ''
+        mkdir -p $out/freerouting
+        ln -s ${unstable.freerouting}/share/freerouting/freerouting-executable.jar $out/freerouting/freerouting.jar
+      '';
 
       thirdParty = mergeDirs {
         name = "kicad-3rdparty";
@@ -323,6 +303,12 @@
 
       kicadWithAddons = unstable.kicad.override {
         inherit addons;
+        # Impart uses the IPC bindings and process detection; Cairo renders its previews.
+        extraPythonPackages = ps: [
+          ps.kicad-python
+          ps.psutil
+          ps.cairosvg
+        ];
         symlinkJoin = mergeDirs;
         # Keep the stock 3D models as .step. nixpkgs otherwise ships them as
         # .stpZ and rewrites only its own footprints to match, so boards that
