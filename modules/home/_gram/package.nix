@@ -6,7 +6,7 @@ pkgs.gram.overrideAttrs (
     cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
       inherit src;
       inherit (final) pname version;
-      hash = "sha256-kdn9Oy/T9im4sWv2Wxzqp0/kQdsE8nDrtJl6a9BDVSw=";
+      hash = "sha256-w2GF+tryjG1TGA5e9+mA5Nnd6Fo+VsHMYi5UzWRryDg=";
     };
     patches = (old.patches or [ ]) ++ [ ./file-location.patch ];
     postPatch = (old.postPatch or "") + ''
