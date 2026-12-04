@@ -173,7 +173,6 @@ in
           BlockAboutAddons = false;
           BlockAboutConfig = false;
           BlockAboutProfiles = true;
-          BlockAboutSupport = true;
           CaptivePortal = false;
           DisableAppUpdate = true;
           DisableFeedbackCommands = true;
