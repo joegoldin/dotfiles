@@ -1,12 +1,16 @@
-# Caddy reverse proxy + fail2ban jails (verbatim from the old
-# hosts/dectus/services.nix). Merges into den.aspects.dectus
-# alongside ./default.nix; one aspect, multiple files.
-{ inputs, ... }:
+# Caddy reverse proxy and fail2ban jails for dectus.
+{ inputs, lib, ... }:
 let
   domains = import "${inputs.dotfiles-secrets}/domains.nix";
+  zone = lib.removePrefix "watch." domains.jellyfinDomain;
+  # The probe needs a proxied DNS record, but not a working origin.
+  maintenanceProbe = "https://test.${zone}/";
+  maintenanceUrl = "https://maintenance.${zone}/";
+  maintenanceDirectory = "dectus-maintenance";
+  maintenanceRoot = "/run/${maintenanceDirectory}";
 in
 {
-  den.aspects.dectus.nixos = {
+  den.aspects.dectus.nixos = { pkgs, ... }: {
     services.caddy = {
       enable = true;
 
@@ -15,6 +19,12 @@ in
           output file /var/log/caddy/jellyfin-access.log
           format json
         }
+        @maintenance file {
+          root ${maintenanceRoot}
+          try_files /enabled
+        }
+        redir @maintenance ${maintenanceUrl} 302
+
         reverse_proxy http://${domains.roundtableTailscale}:8096 {
           header_up X-Real-IP {remote_host}
           header_up X-Forwarded-Proto {scheme}
@@ -30,9 +40,43 @@ in
       '';
     };
 
-    systemd.tmpfiles.rules = [
-      "d /var/log/caddy 0755 caddy caddy -"
-    ];
+    systemd = {
+      services.dectus-maintenance = {
+        description = "Mirror the Cloudflare maintenance redirect for Jellyfin";
+        serviceConfig = {
+          Type = "oneshot";
+          DynamicUser = true;
+          RuntimeDirectory = maintenanceDirectory;
+          # Caddy needs the result after the oneshot exits.
+          RuntimeDirectoryPreserve = "yes";
+          TimeoutStartSec = "10s";
+        };
+        script = ''
+          # Don't follow the redirect: only the exact maintenance response counts.
+          if response=$(${lib.getExe pkgs.curl} --disable --silent --show-error --head \
+            --connect-timeout 3 --max-time 5 --output /dev/null \
+            --write-out '%{http_code} %header{location}' ${lib.escapeShellArg maintenanceProbe}) \
+            && [ "$response" = ${lib.escapeShellArg "302 ${maintenanceUrl}"} ]; then
+            touch "$RUNTIME_DIRECTORY/enabled"
+          else
+            rm -f "$RUNTIME_DIRECTORY/enabled"
+          fi
+        '';
+      };
+
+      timers.dectus-maintenance = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnActiveSec = "1s";
+          OnUnitActiveSec = "30s";
+          AccuracySec = "1s";
+        };
+      };
+
+      tmpfiles.rules = [
+        "d /var/log/caddy 0755 caddy caddy -"
+      ];
+    };
 
     services.fail2ban = {
       enable = true;
