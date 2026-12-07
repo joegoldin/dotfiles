@@ -33,8 +33,19 @@ in
       imports = [
         inputs.nix-index-database.darwinModules.default
         inputs.nix-homebrew.darwinModules.nix-homebrew
-        # vfkit-based Linux builder (enabled below, currently kept off for bootstrap)
         inputs.virby.darwinModules.default
+        ({ lib, ... }: {
+          # Virby only advertises the native and Rosetta platforms by default.
+          options.nix.buildMachines = lib.mkOption {
+            apply = map (
+              machine:
+              if machine.hostName == "virby-vm" && machine.protocol == "ssh-ng" then
+                machine // { systems = lib.unique (machine.systems ++ [ "i686-linux" ]); }
+              else
+                machine
+            );
+          };
+        })
         inputs.agenix.darwinModules.default
       ];
 
@@ -141,8 +152,16 @@ in
         # Start the VM on demand and power it down after idle (parity with
         # the old rosetta-builder onDemand setup).
         onDemand.enable = true;
-        # Build x86_64-linux via Rosetta translation (aarch64-darwin only).
+        # Rosetta handles 64-bit x86; QEMU handles 32-bit x86 in the guest.
         rosetta = true;
+        extraConfig =
+          { lib, ... }:
+          {
+            boot.binfmt.emulatedSystems = [ "i686-linux" ];
+            # i686 Linux binaries use EM_386 (0x03), not the default 0x06.
+            boot.binfmt.registrations.i686-linux.magicOrExtension =
+              lib.mkForce ''\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x03\x00'';
+          };
         # 8 build jobs (maxJobs = cores) on the default 6GiB thrash/OOM on heavy
         # aarch64 builds (GTK, Zig). This Mac has 24GiB and virby is on-demand,
         # so give it more headroom (~1.25GiB/job).
