@@ -92,8 +92,39 @@ _nh-darwin action *args="": system-info _check-maintenance
     echo "🔨  nh darwin {{ action }} for $host 🍎..."
     just _show-build-prediction "darwin"
     start=$(date +%s)
-    [ -n "{{ args }}" ] && echo "📦  Extra nh args: {{ args }}"
-    {{ with_github_auth }} nh darwin {{ action }} . -H "$host" --accept-flake-config {{ args }}
+    set -- {{ args }}
+    (( $# )) && echo "📦  Extra nh args: $*"
+    local_build=true
+    for arg; do
+      case "$arg" in
+        --build-host | --build-host=*) local_build=false ;;
+      esac
+    done
+    scratch_args=()
+    cache=/Volumes/Cache
+    scratch="$cache/nix-builds"
+    # Match the actual volume, not a leftover mountpoint or another disk named Cache.
+    if [[ "$host" == torrent && "$local_build" == true ]] &&
+      /usr/sbin/diskutil info -plist "$cache" 2>/dev/null |
+        /usr/bin/plutil -convert json -o - - 2>/dev/null |
+        jq -e --arg mount "$cache" '.MountPoint == $mount and .VolumeUUID == "470E7EFB-1049-413F-A658-AE6B28B61A52" and .GlobalPermissionsEnabled' >/dev/null 2>&1 &&
+      [[ -d "$scratch" && ! -L "$scratch" && "$(/usr/bin/stat -f '%u:%g:%Lp' "$scratch")" == 0:0:755 ]]; then
+      # macOS can deny the launch daemon access even when Unix permissions allow it.
+      # A fresh, tiny build checks the same access without reusing a cached result.
+      if nix build --store daemon --no-link --impure --option builders '' --option build-dir "$scratch" \
+        --argstr id "$(/usr/bin/uuidgen)" --expr '{ id }: derivation {
+          name = "torrent-usb-scratch-check-${id}";
+          system = builtins.currentSystem;
+          builder = "/bin/sh";
+          args = [ "-c" "printf ok > \"$out\"" ];
+        }' >/dev/null 2>&1; then
+        scratch_args=(--option build-dir "$scratch")
+        echo "Nix build scratch: $scratch"
+      else
+        echo "Nix daemon could not use $scratch; using internal build scratch."
+      fi
+    fi
+    {{ with_github_auth }} nh darwin {{ action }} . -H "$host" --accept-flake-config "${scratch_args[@]}" "$@"
     just _finish-build "darwin" "$start" $?
 
 # ── Remote rebuilds (existing hosts) ──────────────────────────────────────
