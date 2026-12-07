@@ -149,9 +149,9 @@
           openring
           tesseract
           uxplay
-          whisper-cpp
           yt-dlp
-        ];
+        ]
+        ++ lib.optional (!stdenv.hostPlatform.isDarwin) whisper-cpp;
 
         data = [
           jq # A lightweight and flexible command-line JSON processor
