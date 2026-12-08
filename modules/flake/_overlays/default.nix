@@ -31,6 +31,14 @@ let
         doCheck = false;
       });
 
+      harfbuzz = uPrev.harfbuzz.overrideAttrs (old: {
+        patches =
+          (old.patches or [ ])
+          ++ uPrev.lib.optional (
+            uPrev.stdenv.hostPlatform.isDarwin && old.version == "14.5.1"
+          ) ./harfbuzz-harfbust-coretext.patch;
+      });
+
       # gdal 3.13 test_zarr_read_simple_sharding + pdal 2.9.x-vs-gdal-3.13
       # overrides removed: the pin now ships gdal 3.13.1 (nixpkgs disables that
       # test itself under !useNetCDF, PR #540826) and pdal 2.10.2 (carries
