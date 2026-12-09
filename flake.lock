@@ -174,11 +174,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796842557,
-        "narHash": "sha256-VaM5cRQffmqljisPTICxhIHT+eFFt1m3+VKBuvmeVw0=",
+        "lastModified": 1796855909,
+        "narHash": "sha256-T08jLefcSwBUeoRiqq/tK8GtauzzdQYJ0ttsbAPIvow=",
         "owner": "joegoldin",
         "repo": "audiomemo",
-        "rev": "35c4db38d691c351e28e9fd45026ba686af7901a",
+        "rev": "f433611bc85da34c62895b88e9a1d9d25c1fe847",
         "type": "github"
       },
       "original": {
