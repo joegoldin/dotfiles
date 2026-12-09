@@ -1,5 +1,9 @@
+{
+  sfxDir ? null,
+}:
 { pkgs, customPackages, ... }@args:
 let
+  scriptArgs = { inherit pkgs customPackages sfxDir; };
   # When imported into a microVM guest (via `_module.args.vmGuest = true;`),
   # strip scripts marked `hostOnly = true;`.
   vmGuest = args.vmGuest or false;
@@ -13,7 +17,7 @@ let
         raw = import (./_scripts + "/${f}");
         resolved =
           if builtins.isFunction raw then
-            raw (builtins.intersectAttrs (builtins.functionArgs raw) { inherit pkgs customPackages; })
+            raw (builtins.intersectAttrs (builtins.functionArgs raw) scriptArgs)
           else
             raw;
       in
@@ -41,7 +45,7 @@ let
             raw = import (./_scripts + "/${dir}/${f}");
             resolved =
               if builtins.isFunction raw then
-                raw (builtins.intersectAttrs (builtins.functionArgs raw) { inherit pkgs customPackages; })
+                raw (builtins.intersectAttrs (builtins.functionArgs raw) scriptArgs)
               else
                 raw;
           in

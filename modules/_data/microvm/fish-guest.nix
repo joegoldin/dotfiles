@@ -36,7 +36,7 @@ let
   '';
 in
 {
-  imports = [ ../../home/bin/_module.nix ];
+  imports = [ (import ../../home/bin/_module.nix { }) ];
 
   # Tell `./bin` to strip hostOnly scripts for guest use.
   _module.args.vmGuest = true;
