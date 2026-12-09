@@ -10,15 +10,15 @@
   fetchurl,
 }:
 let
-  version = "1.1.4";
+  version = "1.2.11";
   sources = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = "sha256-WuzhZbHkJlgf37aRJynYaGapsBetNKQYVgWmTBA27Cg=";
+      hash = "sha256-hE5qDs2lsCmKgg2pkG2c4D0LL8v+dB3bQAAOCRZlN24=";
     };
     aarch64-linux = {
       arch = "aarch64";
-      hash = "sha256-xaIUN0zTFtp5A2MXxCuQg0irVz25rR1nnqjbbIGQ+8Q=";
+      hash = "sha256-pMJ98ViuB219HZp4J5kXCZC2A9r/dSjjF4NyYHCbRHc=";
     };
   };
   src =

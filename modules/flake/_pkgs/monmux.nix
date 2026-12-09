@@ -9,7 +9,7 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "monmux";
-  version = "0.9.2-unstable-2026-12-03";
+  version = "0-unstable-2026-12-03";
 
   # dotfiles/monmux combines upstream PRs #113 and #114 until a release includes both.
   src = fetchFromGitHub {
