@@ -61,6 +61,7 @@
         ];
 
         infra = [
+          cf # Cloudflare API and Workers CLI
           cloudflared
           google-cloud-sdk # gcloud; needed by `gws auth setup`
           saml2aws
