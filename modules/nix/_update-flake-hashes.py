@@ -76,6 +76,7 @@ def gram_vendor_hash():
             gram = import ./modules/home/_gram/package.nix {
               inherit pkgs;
               src = flake.inputs.gram;
+              rustOverlay = flake.inputs.gram-rust-overlay;
               cargoHash = pkgs.lib.fakeHash;
             };
           in gram.cargoDeps.vendorStaging
@@ -105,15 +106,16 @@ def refresh_gram(rev, hash_file):
 
 
 def main():
+    raw_inputs = nix(
+        "eval", "--json", "--impure", "--no-write-lock-file", "--expr", '''
+          let inputs = (builtins.getFlake (toString ./.)).inputs; in {
+            punktfunk = inputs.punktfunk.outPath;
+            gram = inputs.gram.rev;
+          }
+        ''',
+    )
     try:
-        inputs = json.loads(nix(
-            "eval", "--json", "--impure", "--no-write-lock-file", "--expr", '''
-              let inputs = (builtins.getFlake (toString ./.)).inputs; in {
-                punktfunk = inputs.punktfunk.outPath;
-                gram = inputs.gram.rev;
-              }
-            ''',
-        ))
+        inputs = json.loads(raw_inputs)
         punktfunk, gram = inputs["punktfunk"], inputs["gram"]
     except (ValueError, KeyError) as error:
         raise ValueError("Could not read locked Punktfunk and Gram inputs") from error

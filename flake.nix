@@ -243,6 +243,11 @@
       flake = false;
     };
     gram-extensions.url = "git+https://codeberg.org/niklaskorz/nix-gram-extensions?ref=main&shallow=1";
+    # Gram's own Rust pin can move independently of the host compiler.
+    gram-rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     # KDE configuration
     plasma-manager = {
       url = "github:nix-community/plasma-manager";

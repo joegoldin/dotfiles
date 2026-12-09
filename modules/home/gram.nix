@@ -11,6 +11,7 @@
       gram = import ./_gram/package.nix {
         pkgs = pkgs.unstable;
         src = inputs.gram;
+        rustOverlay = inputs.gram-rust-overlay;
       };
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
       darwinApps = config.targets.darwin;

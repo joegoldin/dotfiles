@@ -1,9 +1,22 @@
 {
   pkgs,
   src,
+  rustOverlay,
   cargoHash ? (builtins.fromJSON (builtins.readFile ./vendor-hash.json)).hash,
 }:
-pkgs.gram.overrideAttrs (
+let
+  upstream = (builtins.fromTOML (builtins.readFile "${src}/rust-toolchain.toml")).toolchain;
+  rustBin = rustOverlay.lib.mkRustBin { } pkgs;
+  toolchain = rustBin.fromRustupToolchain {
+    inherit (upstream) channel targets;
+    profile = "minimal";
+  };
+  rustPlatform = pkgs.makeRustPlatform {
+    cargo = toolchain;
+    rustc = toolchain;
+  };
+in
+(pkgs.gram.override { inherit rustPlatform; }).overrideAttrs (
   final: old: {
     inherit src;
     version = (builtins.fromTOML (builtins.readFile "${src}/Cargo.toml")).workspace.package.version;

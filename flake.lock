@@ -1136,6 +1136,26 @@
         "url": "https://codeberg.org/niklaskorz/nix-gram-extensions"
       }
     },
+    "gram-rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796826847,
+        "narHash": "sha256-YDaJSc5ZB3oIet8ib5qS0VUgVzPXY9R96CQ+pA+VtP0=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "0e754f122e4ba67a11066ca5e6c469e421a083cc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
     "ha-compose": {
       "inputs": {
         "nixpkgs": [
@@ -2203,6 +2223,7 @@
         "git-hooks": "git-hooks_3",
         "gram": "gram",
         "gram-extensions": "gram-extensions",
+        "gram-rust-overlay": "gram-rust-overlay",
         "ha-compose": "ha-compose",
         "home-manager": "home-manager",
         "home-manager-unstable": "home-manager-unstable",
