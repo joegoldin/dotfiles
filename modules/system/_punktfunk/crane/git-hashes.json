@@ -1,5 +1,6 @@
 {
-  "git+https://github.com/unom-io/hermir?rev=582fc23835d7f045ee399b484c48508827dfa80c#582fc23835d7f045ee399b484c48508827dfa80c": "sha256-uD0TdvLnVRl+RioonGqORZExCbZHMybuY6ALcDtOHMU=",
+  "git+https://github.com/microsoft/windows-rs?rev=bba0bd33e#bba0bd33e5e89bcd21ff896cf936fa13de7a3896": "sha256-gmqiobQrrv7e6Rbktx2GqR9hvQB8hfYBP2KajRRklXg=",
+  "git+https://github.com/unom-io/hermir?rev=3b32c2d82dd34ea511989252c69aa9ee93d6f1d8#3b32c2d82dd34ea511989252c69aa9ee93d6f1d8": "sha256-QwNlLTuWSpxn3d69eQrO4Lx/r+mRtto7Q5DD0QwWNL0=",
   "git+https://github.com/unom-io/omur?rev=18981af0cd66380b06cbf520ce340f51a195cc8c#18981af0cd66380b06cbf520ce340f51a195cc8c": "sha256-RKpiC4Wod7drx9m+8Fsju8yUdcMqSpcjs4Yg6whN9kM=",
   "git+https://github.com/unom-io/usbfs-iso?rev=cb838399ad63c4c34bf47d8f1a920d9042274831#cb838399ad63c4c34bf47d8f1a920d9042274831": "sha256-vsoJtTe8fL6FaLSAgHrOlMjm8yCOeRtApAUk7axZTSQ="
 }
