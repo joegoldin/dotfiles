@@ -17,7 +17,7 @@ in
     # Lean, like racknerd — no home-baseline. CI's own substituters are
     # configured separately so erdtree never depends on its own cache.
     includes = [
-      den.aspects.rex-listed
+      den.aspects.rex
       den.aspects.nix-settings
       den.aspects.tailnet-unlock
       den.aspects.build-host-io

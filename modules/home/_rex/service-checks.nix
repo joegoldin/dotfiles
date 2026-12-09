@@ -57,7 +57,7 @@ let
   nixos = system true;
   noTailscale = system false;
   home =
-    system: hostName:
+    system: hostName: listed:
     (inputs.home-manager.lib.homeManagerConfiguration {
       pkgs = packageSets.${system}.plain;
       extraSpecialArgs.osConfig.networking.hostName = hostName;
@@ -72,11 +72,11 @@ let
           };
         }
       ]
-      ++ lib.optional (lib.hasSuffix "-darwin" system) listedAspect.homeManager;
+      ++ lib.optional listed listedAspect.homeManager;
     }).config;
-  linux = home pkgs.stdenv.hostPlatform.system "linux-server";
-  unlisted = home pkgs.stdenv.hostPlatform.system "unlisted-server";
-  mac = home "aarch64-darwin" "native-app";
+  linux = home pkgs.stdenv.hostPlatform.system "linux-server" true;
+  unlisted = home pkgs.stdenv.hostPlatform.system "unlisted-server" false;
+  mac = home "aarch64-darwin" "native-app" true;
   checkSystem =
     config:
     assert config.users.users.${meta.username}.linger;
@@ -118,8 +118,9 @@ in
 assert checkSystem nixos;
 assert checkSystem noTailscale;
 assert checkHome true [ "native-app" ] linux;
-assert checkHome true [ "linux-server" "native-app" ] unlisted;
+assert checkHome true [ ] unlisted;
 assert checkHome false [ "linux-server" ] mac;
+assert linux.dotfiles.rex.listed;
 assert !(unlisted.dotfiles.rex.listed or false);
 assert mac.dotfiles.rex.listed;
 assert mac.programs.rex.package == null;

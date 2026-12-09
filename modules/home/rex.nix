@@ -48,8 +48,10 @@ in
       appRex = (import ./_rex/darwin-app.nix).cli;
       rex = if isMac then appRex else lib.getExe config.programs.rex.package;
       configDir = "${config.xdg.configHome}/rex";
-      # Rex already connects to this machine over its local socket.
-      peers = builtins.filter (host: host != osConfig.networking.hostName) hosts;
+      # Only participating hosts receive the list. Their local socket already handles self.
+      peers = lib.optionals (config.dotfiles.rex.listed or false) (
+        builtins.filter (host: host != osConfig.networking.hostName) hosts
+      );
       shellInit = ''
         if [ -n "$REX_BIN_DIR" ]; then
           export PATH="$REX_BIN_DIR:$PATH"
