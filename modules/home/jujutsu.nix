@@ -49,12 +49,11 @@
               email = "joe@joegold.in";
             };
 
-            # Watchman (from workstation-packages) snapshots the working copy
-            # on every file change, not just when a jj command runs, so the
-            # op log can restore edits made between commands.
+            # Use Watchman to find changes when jj snapshots, but don't pin
+            # idle watches with a background snapshot trigger.
             fsmonitor = {
               backend = "watchman";
-              watchman.register-snapshot-trigger = true;
+              watchman.register-snapshot-trigger = false;
             };
           };
         };

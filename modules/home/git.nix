@@ -33,9 +33,8 @@
 
           # ~/.config/git/ignore; jj reads it too. Only files this machine
           # and its tools create belong here; project outputs go in each
-          # repo's .gitignore. jj's watchman trigger (./jujutsu.nix)
-          # snapshots files the moment they appear, before a repo's own
-          # .gitignore may exist, so secrets are ignored globally.
+          # repo's .gitignore. Ignore secrets even before a repo has its own
+          # .gitignore.
           ignores = [
             # Secrets; the templates beside them are meant to be committed.
             ".env"
