@@ -38,9 +38,19 @@ now. The `build-to-*` recipes **switch the remote host**, even when the build
 runs locally. `deploy-*` is for first installs.
 
 On Linux, `just update-plan` previews the package and tool targets.
-`just update-all` updates flake inputs and eligible local recipes, builds
-without activating, then updates supported user-installed tools. Manually
-pinned KiCad add-ons and hardware forks need separate updates.
+`just update-all` updates flake inputs, refreshes Punktfunk and Gram Cargo
+vendor hashes, and updates eligible local recipes. It builds without
+activating and scans the resulting Nix runtime closure with SBOMnix and Grype.
+High or Critical findings, build failures, and scan failures stop the sweep
+before Linux user-tool updates. Use `just audit-closure /nix/store/…` to
+rescan a built closure. The five reviewed glibc findings stay visible but
+are non-blocking only for the exact derivation listed in
+[`_review-closure-findings.py`](modules/nix/_review-closure-findings.py).
+
+The scan only covers components identifiable in that closure. It can miss
+bundled dependencies or flag fixes that were backported without a version
+bump. It does not cover Homebrew or independently installed user tools.
+Manually pinned KiCad add-ons and hardware forks still need separate updates.
 
 ## Attribution
 

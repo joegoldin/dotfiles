@@ -1,4 +1,8 @@
-{ pkgs, src }:
+{
+  pkgs,
+  src,
+  cargoHash ? (builtins.fromJSON (builtins.readFile ./vendor-hash.json)).hash,
+}:
 pkgs.gram.overrideAttrs (
   final: old: {
     inherit src;
@@ -6,7 +10,7 @@ pkgs.gram.overrideAttrs (
     cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
       inherit src;
       inherit (final) pname version;
-      hash = "sha256-w2GF+tryjG1TGA5e9+mA5Nnd6Fo+VsHMYi5UzWRryDg=";
+      hash = cargoHash;
     };
     patches = (old.patches or [ ]) ++ [ ./file-location.patch ];
     postPatch = (old.postPatch or "") + ''

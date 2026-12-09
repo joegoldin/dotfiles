@@ -692,7 +692,13 @@ flake-update:
     nixflags=(--extra-experimental-features 'nix-command flakes')
     echo "🔄  Updating flake..."
     {{ with_github_auth }} nix "${nixflags[@]}" flake update
+    just update-flake-hashes
     echo "✅  Flake updated!"
+
+# Refresh local Cargo vendor pins for Punktfunk and Gram.
+[unix]
+update-flake-hashes:
+    @{{ with_github_auth }} python3 modules/nix/_update-flake-hashes.py
 
 # Discover local release packages; selectors restrict the update to particular outputs.
 [unix]
@@ -712,14 +718,46 @@ update-plan:
 update-user-tools:
     @python3 modules/nix/_update-packages.py user
 
-# Build before touching user-managed installations. Does not switch NixOS.
+# Audit a built Nix closure. Fail on High/Critical findings or a scanner error.
+[unix]
+[positional-arguments]
+audit-closure closure:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scratch=$(mktemp -d)
+    trap 'rm -rf -- "$scratch"' EXIT
+    nix --extra-experimental-features 'nix-command flakes' shell --inputs-from . nixpkgs#sbomnix nixpkgs#grype --command bash -euc '
+      sbomnix --require-cpe-dictionary --cdx="$2/closure.cdx.json" --csv= --spdx= "$1"
+      status=0
+      GRYPE_DB_AUTO_UPDATE=true GRYPE_DB_REQUIRE_UPDATE_CHECK=true GRYPE_DB_VALIDATE_AGE=true \
+        grype "sbom:$2/closure.cdx.json" --fail-on high -o table -o "json=$2/grype.json" || status=$?
+      if [[ "$status" == 2 ]]; then
+        # Keep the original table visible. Only a verified exception can clear a threshold failure.
+        python3 modules/nix/_review-closure-findings.py "$2/grype.json"
+      else
+        exit "$status"
+      fi
+    ' audit-closure "$1" "$scratch"
+
+[private]
+[unix]
+_update-build-audit:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scratch=$(mktemp -d)
+    trap 'rm -rf -- "$scratch"' EXIT
+    just build --out-link "$scratch/system"
+    closure=$(readlink "$scratch/system")
+    just audit-closure "$closure"
+
+# Build and audit before touching user-managed installations. Does not switch NixOS.
 [linux]
-update-all: flake-update update-pkgs build update-user-tools
+update-all: flake-update update-pkgs _update-build-audit update-user-tools
     @echo "Update sweep complete. Review the diff before switching."
 
 [macos]
-update-all: flake-update update-pkgs build
-    @echo "Update sweep built. Review the diff before switching."
+update-all: flake-update update-pkgs _update-build-audit
+    @echo "Update sweep built and audited. Review the diff before switching."
 
 # Garbage-collect old generations and store paths.
 # nh clean can't delete the root-owned system profile without elevation and

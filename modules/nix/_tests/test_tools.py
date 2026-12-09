@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Exercise Justfile wiring without updating packages or touching the real store."""
 
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -20,7 +22,23 @@ class ToolRecipes(unittest.TestCase):
         self.work = Path(self.tmp.name)
         shutil.copy(ROOT / "Justfile", self.work / "Justfile")
         (self.work / "modules/nix").mkdir(parents=True)
-        shutil.copy(ROOT / "modules/nix/_update-packages.py", self.work / "modules/nix")
+        shutil.copy(ROOT / "modules/nix/_update-packages.py", self.work / "modules/nix/_real-update-packages.py")
+        shutil.copy(ROOT / "modules/nix/_review-closure-findings.py", self.work / "modules/nix")
+        (self.work / "modules/nix/_update-packages.py").write_text(
+            'import os, runpy, sys\n'
+            'if sys.argv[1] == "user":\n'
+            '    with open(os.environ["CALL_LOG"], "a") as log:\n'
+            '        print("update-user-tools", file=log)\n'
+            'else:\n'
+            '    runpy.run_path("modules/nix/_real-update-packages.py", run_name="__main__")\n'
+        )
+        (self.work / "modules/nix/_with-github-auth.sh").write_text('exec "$@"\n')
+        (self.work / "modules/nix/_update-flake-hashes.py").write_text(
+            'import os\n'
+            'with open(os.environ["CALL_LOG"], "a") as log:\n'
+            '    print("refresh-hashes", file=log)\n'
+            'raise SystemExit(int(os.environ.get("HASH_RC", "0")))\n'
+        )
         self.log = self.work / "calls"
         self.bin = self.work / "bin"
         self.bin.mkdir()
@@ -29,16 +47,27 @@ class ToolRecipes(unittest.TestCase):
             "CALL_LOG": str(self.log),
             "TARGETS": '{"example":{"args":[],"hook":null},"broken":{"args":[],"hook":null}}',
         }
-        for name in ("nix", "nix-fast-build", "nix-update", "sudo"):
+        for name in ("nix", "nix-fast-build", "nix-update", "sudo", "nh", "sbomnix", "grype"):
             script = self.bin / name
             script.write_text(
                 "#!/usr/bin/env bash\n"
                 'printf "%s\\n" "$(basename "$0") $*" >> "$CALL_LOG"\n'
                 'case "$(basename "$0")" in\n'
                 '  nix) if [[ "$*" == *"flake check"* ]]; then exit "${VALIDATE_RC:-0}"; fi; '
+                'if [[ "$*" == *"flake prefetch"* ]]; then echo \'{"storePath":"/nix/store/snapshot"}\'; fi; '
+                'if [[ "$*" == *"nixpkgs#grype"* ]]; then '
+                'while [[ "$1" != --command ]]; do shift; done; shift; exec "$@"; fi; '
                 'if [[ "$*" == *builtins.currentSystem* ]]; then echo x86_64-linux; elif [[ "$*" == *".#packages."* ]]; then echo "$TARGETS"; fi ;;\n'
                 '  nix-fast-build) exit "${BUILD_RC:-0}" ;;\n'
                 '  nix-update) [[ "$*" != *broken* ]] || exit 1 ;;\n'
+                '  nh) [[ "${BUILD_RC:-0}" == 0 ]] || exit 1; '
+                'while [[ "$1" != --out-link ]]; do shift; done; '
+                'ln -s /nix/store/test-system "$2" ;;\n'
+                '  sbomnix) exit "${SBOM_RC:-0}" ;;\n'
+                '  grype) for arg in "$@"; do\n'
+                '    if [[ "$arg" == json=* && -n "${AUDIT_REPORT:-}" ]]; then\n'
+                '      printf "%s" "$AUDIT_REPORT" > "${arg#json=}"; fi; done;\n'
+                '    exit "${AUDIT_RC:-0}" ;;\n'
                 "esac\n"
             )
             script.chmod(0o755)
@@ -93,6 +122,79 @@ class ToolRecipes(unittest.TestCase):
         result = self.run_recipe("update-pkgs", TARGETS='{"new-package":{"args":[],"hook":null}}')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("nix-update --flake new-package", self.calls())
+
+    def test_flake_update_refreshes_hashes_before_reporting_success(self):
+        result = self.run_recipe("flake-update", HASH_RC="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("flake update", self.calls()[0])
+        self.assertEqual(self.calls()[1:], ["refresh-hashes"])
+        self.assertNotIn("Flake updated!", result.stdout)
+
+    def test_update_all_audits_the_build_output_at_high_severity(self):
+        result = self.run_recipe("update-all", TARGETS='{}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        if sys.platform.startswith("linux"):
+            self.assertEqual(self.calls()[-1], "update-user-tools")
+        build, sbom, audit = [
+            call for call in self.calls() if call.startswith(("nh ", "sbomnix ", "grype "))
+        ]
+        self.assertIn(" build ", build)
+        self.assertIn(" --out-link ", build)
+        self.assertTrue(sbom.endswith(" /nix/store/test-system"), sbom)
+        self.assertIn("/closure.cdx.json --fail-on high -o table -o json=", audit)
+
+    def test_audit_failure_stops_update_all(self):
+        result = self.run_recipe("update-all", AUDIT_RC="2", TARGETS='{}')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.calls()[-1].startswith("grype "), self.calls())
+        self.assertNotIn("Update sweep complete", result.stdout)
+        self.assertNotIn("Update sweep built and audited", result.stdout)
+        self.assertIn("`_update-build-audit` failed", result.stderr)
+
+    def audit_findings(self, *matches, status="2"):
+        return self.run_recipe(
+            "audit-closure", "/nix/store/test-system", AUDIT_RC=status,
+            AUDIT_REPORT=json.dumps({"matches": matches}),
+        )
+
+    def reviewed_finding(self, **artifact):
+        return {
+            "vulnerability": {"id": "CVE-2026-84243", "severity": "High"},
+            "artifact": {
+                "id": "/nix/store/cdmb7ba2vi4w76rf0icdikw9mkcd66ih-glibc-2.44-79.drv",
+                "name": "glibc", "type": "nix", "version": "2.44-79", **artifact,
+            },
+        }
+
+    def test_reviewed_finding_on_exact_build_does_not_block(self):
+        result = self.audit_findings(self.reviewed_finding())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Reviewed exception: CVE-2026-84243", result.stdout)
+
+    def test_same_cve_on_different_build_still_blocks(self):
+        result = self.audit_findings(self.reviewed_finding(id="different-glibc-2.44-79.drv"))
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_unreviewed_cve_on_reviewed_build_still_blocks(self):
+        new = self.reviewed_finding()
+        new["vulnerability"]["id"] = "CVE-2026-0000"
+        result = self.audit_findings(self.reviewed_finding(), new)
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_scanner_error_cannot_be_accepted_as_reviewed(self):
+        result = self.audit_findings(self.reviewed_finding(), status="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Reviewed exception", result.stdout)
+
+    def test_sbom_failure_does_not_scan(self):
+        result = self.run_recipe("_update-build-audit", SBOM_RC="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.calls()[-1].startswith("sbomnix "), self.calls())
+
+    def test_build_failure_does_not_scan(self):
+        result = self.run_recipe("_update-build-audit", BUILD_RC="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.calls()[-1].startswith("nh "), self.calls())
 
     def test_gc_defaults_to_preview_without_pruning_generations(self):
         result = self.run_recipe("nix-gc-fast")
