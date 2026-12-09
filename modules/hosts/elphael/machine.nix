@@ -11,7 +11,6 @@ in
     {
       config,
       pkgs,
-      customPackages,
       lib,
       ...
     }:
@@ -382,9 +381,6 @@ in
 
         # Keyboard configurator
         vial
-
-        # On-device live captions for desktop audio or the microphone
-        customPackages.nowcaption
       ];
 
       # Fonts
