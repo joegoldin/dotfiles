@@ -27,7 +27,6 @@ in
       den.aspects.numtide-cache
       den.aspects.home-baseline
       den.aspects.codex
-      den.aspects.antigravity
     ];
 
     nixos = {
