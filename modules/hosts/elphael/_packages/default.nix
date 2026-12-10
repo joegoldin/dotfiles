@@ -56,6 +56,7 @@ let
       unstable.kdePackages.kdenlive
       unstable.obsidian
       unstable.openshot-qt
+      proxyman
       qdirstat # graphical disk usage analyzer
       remmina # remote desktop client
       unstable.slack
