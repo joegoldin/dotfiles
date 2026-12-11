@@ -35,6 +35,8 @@ in
 
       nix = {
         enable = true;
+        # Avoid launchd's background resource throttling on local builds.
+        daemonProcessType = "Interactive";
         settings = {
           # 2 parallel jobs × 6 threads each = 12 max threads.
           max-jobs = 2;
