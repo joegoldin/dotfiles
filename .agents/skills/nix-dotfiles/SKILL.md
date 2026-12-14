@@ -9,7 +9,9 @@ description: Use when adding a host, placing a den aspect, or choosing a build t
 
 A [host](../../../modules/hosts/) or [user](../../../modules/users/) selects features from [Den](https://github.com/denful/den) aspects. Put settings shared by several machines in the aspect that owns the feature. An aspect can supply both system and Home Manager settings.
 
-`import-tree` loads the modules automatically. Files prefixed with `_` are helpers that their owning module imports explicitly.
+`import-tree` loads the modules automatically. An underscore-prefixed file or directory is skipped; its owner imports it explicitly.
+
+For a worked host evaluation, class routing, or adding an aspect, use the [module guide](references/composition.md).
 
 ## Trace a Ghostty setting
 
