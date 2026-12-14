@@ -71,6 +71,7 @@ in
           "bambu-studio"
           "bentobox"
           "blender"
+          "chatgpt"
           "crossover"
           "cryptomator"
           "daisydisk"
