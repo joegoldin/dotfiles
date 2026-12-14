@@ -55,8 +55,8 @@ in
             wvous-bl-corner = 1;
             wvous-br-corner = 1;
 
-            # Fully declarative dock layout (replaces the old lporg justfile
-            # recipes). Captured from the live dock on 2026-11-03.
+            # Pinned apps and Downloads match the live Dock snapshot from 2026-12-14.
+            # Keep Gram's stable Home Manager path rather than the resolved store path.
             # DeviceHub keeps its position but targets the installed Xcode.app.
             # NOTE: Zen is pinned via the signed copy that the zenSignedApp home
             # activation maintains (modules/home/_hm/zen); a stable path that
