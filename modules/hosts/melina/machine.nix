@@ -64,12 +64,16 @@ in
 
       services.tailscale = {
         enable = true;
-        useRoutingFeatures = "client";
+        # Keep client routing and enable forwarding for exit-node traffic.
+        useRoutingFeatures = "both";
         # Tailscale SSH answers :22 on the tailnet (auth via tailnet ACLs, not
         # sshd); regular key-based sshd listens on :222 (system.nix). Applied
         # via `tailscale set` on every start, so it survives the manual
         # `tailscale up` login.
-        extraSetFlags = [ "--ssh" ];
+        extraSetFlags = [
+          "--ssh"
+          "--advertise-exit-node"
+        ];
       };
 
       programs.ssh.startAgent = true;
