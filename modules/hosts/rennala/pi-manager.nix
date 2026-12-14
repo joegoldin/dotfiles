@@ -18,7 +18,23 @@ in
       runtime = "/run/user/1000/pi-manager";
       credentials = "${runtime}/credentials";
       application = config.services.pi-manager.controller.package;
-      pi = inputs.agent-skills.inputs.pi-nix.packages.${pkgs.stdenv.hostPlatform.system}.coding-agent-bun;
+      pi = inputs.agent-skills.inputs.pi-nix.packages.${pkgs.stdenv.hostPlatform.system}.coding-agent-bolt;
+      installedPi = config.home-manager.users.${user}.programs.pi.coding-agent.installedPackage;
+      # Pi Manager accepts semver only. Verify the installed build's full identity
+      # before returning its Pi version; forward all other calls to the same launcher.
+      managerPi = pkgs.writeShellScriptBin "pi" ''
+        set -eu
+        if [[ $# == 1 && $1 == --version ]]; then
+          actual="$(${lib.getExe installedPi} --version)"
+          if [[ "$actual" != ${lib.escapeShellArg "${pi.version} (Pi-Bolt ${pi.boltVersion}, ${pi.platform}-jit, JIT on)"} ]]; then
+            printf 'Unexpected Pi build: %s\n' "$actual" >&2
+            exit 1
+          fi
+          printf '%s\n' ${lib.escapeShellArg pi.version}
+        else
+          exec ${lib.getExe installedPi} "$@"
+        fi
+      '';
       grant = {
         allowedOperations = [
           "state.get"
@@ -76,7 +92,7 @@ in
             cpuQuotaPercent = 50;
           };
           pi = {
-            executable = "/etc/profiles/per-user/${user}/bin/pi";
+            executable = lib.getExe managerPi;
             inherit (pi) version;
             # The installed profile can take more than ten seconds at the host's 50% CPU quota.
             startupTimeoutSeconds = 30;

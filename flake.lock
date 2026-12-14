@@ -174,11 +174,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796855909,
-        "narHash": "sha256-T08jLefcSwBUeoRiqq/tK8GtauzzdQYJ0ttsbAPIvow=",
+        "lastModified": 1797232340,
+        "narHash": "sha256-EQ0o92dN5AxJmPRtuhIllTpu1QP0AIDOVg5bcZfcUIs=",
         "owner": "joegoldin",
         "repo": "audiomemo",
-        "rev": "f433611bc85da34c62895b88e9a1d9d25c1fe847",
+        "rev": "3740b1afa1a837541b0f7512effcb7729148b548",
         "type": "github"
       },
       "original": {
@@ -1999,15 +1999,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796873551,
-        "narHash": "sha256-h6It8yCpOYVI8NRFU9HoG64R9sqKDtZnMEU+0frRLFk=",
+        "lastModified": 1797237317,
+        "narHash": "sha256-QowiWDaXReeYmPA/RoR7yVwvrDmpgfMrr2ZJk5w1C/U=",
         "owner": "joegoldin",
         "repo": "pi-nix",
-        "rev": "f015916f8d9a009f459bda14cfb2ab50691211aa",
+        "rev": "bdf2d55226b4c2cbd54806d805bec4322e5dc2ff",
         "type": "github"
       },
       "original": {
         "owner": "joegoldin",
+        "ref": "master",
         "repo": "pi-nix",
         "type": "github"
       }

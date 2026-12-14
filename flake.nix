@@ -271,6 +271,7 @@
       # extensions that import subpath exports such as `typebox/compile`
       # (pi-subagents fails with "Cannot access 'registerExtension' before
       # initialization"). Unstable carries Bun 1.4.
+      inputs.pi-nix.url = "github:joegoldin/pi-nix/master";
       inputs.pi-nix.inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 

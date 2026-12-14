@@ -20,6 +20,12 @@ import ./_pkgs pkgs
   audiomemo =
     if isDarwin then
       audiomemo.overrideAttrs (old: {
+        # Voice Memo queries and their integration fixtures need the same SQLite
+        # executable. The Darwin build sandbox cannot execute /usr/bin/sqlite3.
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace voicememo_integration_test.go internal/voicememo/{library,library_test}.go \
+            --replace-fail /usr/bin/sqlite3 ${lib.getExe' pkgs.sqlite "sqlite3"}
+        '';
         ldflags = map withoutWhisper old.ldflags;
         postInstall = withoutWhisper old.postInstall;
       })

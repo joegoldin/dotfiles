@@ -12,7 +12,7 @@
         template = host.system.build.pi-manager-controller-template;
         # Inspect the structured value used by the JSON generator without realizing it.
         configuration = template.value;
-        pi = inputs.agent-skills.inputs.pi-nix.packages.${system}.coding-agent-bun;
+        pi = inputs.agent-skills.inputs.pi-nix.packages.${system}.coding-agent-bolt;
         meta = import ../_lib/meta.nix;
         installedPi = host.home-manager.users.${meta.username}.programs.pi.coding-agent.installedPackage;
       in
@@ -31,7 +31,10 @@
             mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
             chmod 700 "$HOME" "$XDG_RUNTIME_DIR"
             actual="$(${lib.getExe installedPi} --version)"
-            test "$actual" = ${lib.escapeShellArg configuration.core.pi.version}
+            test "$actual" = ${lib.escapeShellArg "${configuration.core.pi.version} (Pi-Bolt ${pi.boltVersion}, ${pi.platform}-jit, JIT on)"}
+            # serve-controller.ts compares this exact command's trimmed stdout to the semver field.
+            managed="$(${lib.escapeShellArg configuration.core.pi.executable} --version)"
+            test "$managed" = ${lib.escapeShellArg configuration.core.pi.version}
             touch "$out"
           '';
       }
