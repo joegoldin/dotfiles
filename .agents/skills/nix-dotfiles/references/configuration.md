@@ -50,11 +50,13 @@ The local `just` recipes use `nh` and this checkout. They select `torrent` on ma
 | Do the flake outputs evaluate? | `nix flake check --no-build --all-systems --option allow-import-from-derivation false`. This does not build the host closures. |
 | Do the current platform’s checks build? | `just check` formats the Nix tree, validates the flake, then builds the checks. It is not a read-only review command. |
 | Do the package outputs build? | `just fast-build packages` builds the current platform’s package outputs without activation. |
-| Which input should move? | `nix flake update <input>` for a named input; `just flake-update` refreshes all flake inputs and the local Cargo vendor hashes. Compare built closures with `nvd diff` before switching. |
+| Update one input or all of them? | `nix flake update <input>` for a named input; `just flake-update` refreshes all flake inputs and the local Cargo vendor hashes. Compare built closures with `nvd diff` before switching. |
 
 ## Agent profiles and subsystem entry points
 
-[agent-skills](https://github.com/joegoldin/agent-skills) owns the shared Pi, Claude Code, Codex, and Antigravity profiles. The [host modules](../../../../modules/ai/) add integrations such as Pi voice, credential paths, and MCP configuration. `just update-pi` works on the sibling pi-nix checkout; it neither publishes a change nor activates one. After publishing pi-nix and pinning it in agent-skills, refresh both `agent-skills` and `agent-skills/pi-nix` here: this flake sets the nested Pi input URL. Build `.#checks.x86_64-linux.pi-manager-template` to check the packaged launcher against Rennala’s controller. It checks the version contract, not interactive rendering.
+[agent-skills](https://github.com/joegoldin/agent-skills) owns the shared Pi, Claude Code, Codex, and Antigravity profiles. For example, its [Pi profile](https://github.com/joegoldin/agent-skills/blob/main/modules/pi-profile.nix) enables the statusline and Auto mode. [This checkout’s Pi module](../../../../modules/ai/pi.nix) imports that profile, selects Bolt, and supplies the voice recorder and credential paths. The other [host modules](../../../../modules/ai/) add their own integrations, including MCP configuration.
+
+`just update-pi` works on the sibling pi-nix checkout; it neither publishes a change nor activates one. After publishing pi-nix and pinning it in agent-skills, refresh both `agent-skills` and `agent-skills/pi-nix` here: [the flake](../../../../flake.nix) sets the nested Pi input URL. Build `.#checks.x86_64-linux.pi-manager-template` to check the packaged launcher against Rennala’s controller. It checks the version contract, not interactive rendering.
 
 | Subsystem | Start here |
 | --- | --- |
