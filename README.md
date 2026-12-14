@@ -7,10 +7,25 @@ my machines, not a configuration you can build unchanged.
 
 ## Start here
 
-- [How hosts share settings](.agents/skills/nix-dotfiles/SKILL.md#how-hosts-share-settings)
-- [Trace a Ghostty setting](.agents/skills/nix-dotfiles/SKILL.md#trace-a-ghostty-setting)
-- [Find packages and update commands](.agents/skills/nix-dotfiles/SKILL.md#find-packages-and-update-commands)
-- [Build before switching](.agents/skills/nix-dotfiles/SKILL.md#build-before-switching): `just build` does not activate; `build-to-*` **activates on the remote host**.
+Start in [`modules/hosts/`](modules/hosts/) to see what runs on a particular
+machine. For an app setting, look in [`modules/home/`](modules/home/) instead.
+For example, the [Ghostty module](modules/home/ghostty/default.nix) picks the
+Linux package, but its [settings file](modules/home/ghostty/_settings.nix)
+sets the font and keybindings. You can follow both without building the flake.
+
+| What you need | Read |
+| --- | --- |
+| See which settings a host inherits | [How hosts share settings](.agents/skills/nix-dotfiles/SKILL.md#how-hosts-share-settings) |
+| Follow a terminal setting back to its source | [Trace a Ghostty setting](.agents/skills/nix-dotfiles/SKILL.md#trace-a-ghostty-setting) |
+| Find a package recipe or check what an update will change | [Packages and update commands](.agents/skills/nix-dotfiles/SKILL.md#find-packages-and-update-commands) |
+| Test a host change without activating it | [Build before switching](.agents/skills/nix-dotfiles/SKILL.md#build-before-switching) |
+
+## Building a change
+
+On a configured machine, `just build` builds its system without changing the
+running configuration. Use `just switch` to activate it now, or `just boot`
+on NixOS to use it on the next boot. The `build-to-*` recipes in the
+[Justfile](Justfile) **switch the remote host**, even when the build runs locally.
 
 ## Attribution
 
