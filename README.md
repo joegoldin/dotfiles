@@ -7,12 +7,10 @@ my machines, not a configuration you can build unchanged.
 
 ## Start here
 
-| What you need | Read |
-| --- | --- |
-| Tutorial: follow a setting from module to application | [Trace the Ghostty configuration](guide/trace-ghostty.md). No build or private input access needed. |
-| How-to: change or operate a machine | [Build before switching](guide/build-before-switching.md). |
-| Reference: find a package, build command or update gate | [Package and command reference](guide/configuration-reference.md). The `build-to-*` recipes **activate on the remote host**. |
-| Explanation: understand how hosts share settings | [How hosts share settings](guide/composition.md). |
+- [How hosts share settings](.agents/skills/nix-dotfiles/SKILL.md#how-hosts-share-settings)
+- [Trace a Ghostty setting](.agents/skills/nix-dotfiles/SKILL.md#trace-a-ghostty-setting)
+- [Find packages and update commands](.agents/skills/nix-dotfiles/SKILL.md#find-packages-and-update-commands)
+- [Build before switching](.agents/skills/nix-dotfiles/SKILL.md#build-before-switching): `just build` does not activate; `build-to-*` **activates on the remote host**.
 
 ## Attribution
 
