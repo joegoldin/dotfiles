@@ -70,6 +70,4 @@ comes from [pi-nix](https://github.com/joegoldin/pi-nix): publish Pi first,
 pin it in agent-skills, then update dotfiles. A lock update does not switch a
 running host or session.
 
-## License and attribution
-
-[MIT](LICENSE.md), except where upstream licenses apply. See [Attribution](ATTRIBUTION.md) for code credits, license exceptions, and the projects this configuration uses.
+See [Attribution](ATTRIBUTION.md) for code credits and upstream projects.
