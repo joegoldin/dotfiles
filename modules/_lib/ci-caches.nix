@@ -47,6 +47,8 @@ in
       partOf = [ "tailscaled.service" ];
       unitConfig.StartLimitIntervalSec = 0;
       serviceConfig = {
+        # tailscaled can report NoState after systemd considers it started.
+        ExecStartPre = "${config.services.tailscale.package}/bin/tailscale wait --timeout=30s";
         ExecStart = "${config.services.tailscale.package}/bin/tailscale serve --yes --https=${port} ${backend}";
         Restart = "always";
         RestartSec = "10s";
