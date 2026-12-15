@@ -6,7 +6,8 @@ let
   # The probe needs a proxied DNS record, but not a working origin.
   maintenanceProbe = "https://test.${zone}/";
   maintenanceUrl = "https://maintenance.${zone}/";
-  maintenanceDirectory = "dectus-maintenance";
+  # Avoid the old DynamicUser symlink into root-only /run/private on upgrade.
+  maintenanceDirectory = "dectus-maintenance-state";
   maintenanceRoot = "/run/${maintenanceDirectory}";
 in
 {
@@ -40,12 +41,20 @@ in
       '';
     };
 
+    users.groups.dectus-maintenance = { };
+    users.users.dectus-maintenance = {
+      isSystemUser = true;
+      group = "dectus-maintenance";
+    };
+
     systemd = {
       services.dectus-maintenance = {
         description = "Mirror the Cloudflare maintenance redirect for Jellyfin";
         serviceConfig = {
           Type = "oneshot";
-          DynamicUser = true;
+          User = "dectus-maintenance";
+          Group = "dectus-maintenance";
+          RuntimeDirectoryMode = "0755";
           RuntimeDirectory = maintenanceDirectory;
           # Caddy needs the result after the oneshot exits.
           RuntimeDirectoryPreserve = "yes";
