@@ -48,7 +48,7 @@ in
 
           # customize dock
           dock = {
-            autohide = true;
+            autohide = false;
             show-recents = true;
             wvous-tl-corner = 1;
             wvous-tr-corner = 1;
@@ -77,6 +77,8 @@ in
               "/Applications/Roon.app"
               "/System/Applications/Photos.app"
               "/System/Applications/VoiceMemos.app"
+              "/Users/${username}/.codex/skydive/Skydive.app"
+              "/Applications/ChatGPT.app"
               "/Users/${username}/Applications/Home Manager Apps/Gram.app"
               (import ../../home/_rex/darwin-app.nix).app
               "/Applications/Xcode.app"
