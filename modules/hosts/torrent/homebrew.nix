@@ -20,9 +20,7 @@ in
       #
       # macOS 27 note: this Homebrew (5.1.x) predates macOS 27, so any bottle
       # (formula) install/upgrade raises `unknown or unsupported macOS version:
-      # :dunno`. Casks don't use bottles, so cask installs are unaffected. With
-      # `upgrade`/`autoUpdate` off and `mas` already installed, activation never
-      # touches a bottle.
+      # :dunno`. Keep formulae in nixpkgs; casks don't use bottles.
       # ---------------------------------------------------------------------------
       nix-homebrew = {
         enable = true;
@@ -48,9 +46,9 @@ in
         enable = true;
 
         onActivation = {
-          # Never fetch/upgrade bottles; see the macOS 27 note above.
+          # Use the Nix-pinned taps rather than refreshing them during a switch.
           autoUpdate = false;
-          upgrade = false;
+          upgrade = true;
           cleanup = "none";
         };
 
