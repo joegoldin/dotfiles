@@ -22,6 +22,7 @@ class ThemeTests(unittest.TestCase):
         self.rex = self.root / "rex"
         self.local_app = {
             "client_id": "client:mac",
+            "connection_state": "connected",
             "info": {"kind": "app", "platform": "macos"},
             "principal": {"kind": "peer", "transport": "unix"},
         }
@@ -61,6 +62,20 @@ elif "-C" in sys.argv and sys.argv[sys.argv.index("-C") + 1] != "client:mac": sy
         self.theme.write_text("background = #282828\n")
         self.assertEqual(self.run_import().returncode, 0)
         self.assertEqual(self.log.read_text().count("client.theme.import"), 2)
+
+    def test_lost_mac_first_selects_connected_mac(self):
+        lost = dict(self.local_app, client_id="client:lost", connection_state="lost")
+        result = self.run_import(clients=[lost, self.local_app])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.stamp.exists())
+        self.assertNotIn("client:lost", self.log.read_text())
+
+    def test_only_lost_mac_defers_without_stamp(self):
+        result = self.run_import(clients=[dict(self.local_app, connection_state="lost")])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("pending", result.stdout)
+        self.assertFalse(self.stamp.exists())
+        self.assertNotIn('"-C"', self.log.read_text())
 
     def test_remote_linux_first_selects_local_mac(self):
         result = self.run_import(clients=[self.remote_linux, self.local_app])

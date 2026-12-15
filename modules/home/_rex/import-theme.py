@@ -23,7 +23,8 @@ except (json.JSONDecodeError, KeyError) as error:
 app = next((client for client in clients
             if client.get("info", {}).get("kind") == "app"
             and client.get("info", {}).get("platform") == "macos"
-            and client.get("principal", {}).get("transport") == "unix"), None)
+            and client.get("principal", {}).get("transport") == "unix"
+            and client.get("connection_state", "connected") == "connected"), None)
 if app is None:
     print("Rex theme pending: open Rex with Remote Control enabled, then apply again.")
     sys.exit(0)
