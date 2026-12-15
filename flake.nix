@@ -171,6 +171,8 @@
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Keep the kernel and its patches on upstream's tested nixpkgs revision.
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     # declarative flatpak management
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     # game-streaming client. nix-stable only moves after CI publishes to

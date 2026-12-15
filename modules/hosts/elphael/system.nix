@@ -35,6 +35,8 @@ in
 
       # Lanzaboote replaces systemd-boot for secure boot
       boot = {
+        kernelPackages =
+          inputs.nix-cachyos-kernel.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages-cachyos-rt-bore;
         loader = {
           systemd-boot.enable = lib.mkForce false;
           efi.canTouchEfiVariables = true;
