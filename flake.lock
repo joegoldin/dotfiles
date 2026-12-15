@@ -60,17 +60,18 @@
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-vfkit": "nixpkgs-vfkit",
         "pi-nix": "pi-nix",
+        "pi-terminal-host": "pi-terminal-host",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "uv2nix": "uv2nix",
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1797361650,
-        "narHash": "sha256-uIpbcDrbqGPJCo9qo5CNN74FXNKfFC+lTAdccNIog4U=",
+        "lastModified": 1797367876,
+        "narHash": "sha256-PvZa7pycqAzdrTmHxe/rIecWT3jiAqRVOHsuPnYGJfA=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "4b76d09ea291f639091d9ccc4df58a7ebc9e5120",
+        "rev": "4b61edee368aa63bc90725e056cf0314e8add47a",
         "type": "github"
       },
       "original": {
@@ -2052,17 +2053,33 @@
         ]
       },
       "locked": {
-        "lastModified": 1797361567,
-        "narHash": "sha256-jOXA673y1Q5QeYIU2x7xGHA6wxS6MzLdS/eoh4u0ZgY=",
+        "lastModified": 1797367482,
+        "narHash": "sha256-Ki68ELbs7N4+7+B4N4gmSpfOtetYnktIH8k5DMV3/sI=",
         "owner": "joegoldin",
         "repo": "pi-nix",
-        "rev": "8b13cdbe8795047b492737bf7355106d04c41ff2",
+        "rev": "e4e7c73616f791e4b4dd6ddbcae9d254ddf02e6d",
         "type": "github"
       },
       "original": {
         "owner": "joegoldin",
         "ref": "master",
         "repo": "pi-nix",
+        "type": "github"
+      }
+    },
+    "pi-terminal-host": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797367467,
+        "narHash": "sha256-ZZT1iSbbvyde0rM+EohzWxElzC1470BUYthN88m+iLc=",
+        "owner": "joegoldin",
+        "repo": "pi-terminal-host",
+        "rev": "b316deab2dc24127c16bd93b4ffcae25edfe1435",
+        "type": "github"
+      },
+      "original": {
+        "owner": "joegoldin",
+        "repo": "pi-terminal-host",
         "type": "github"
       }
     },
