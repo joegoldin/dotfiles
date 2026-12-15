@@ -29,16 +29,11 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     # Shared policy lives in modules/flake/package-sets.nix.
 
-    # Zen Bonsai (the Zen fork) built from source via buildMozillaMach. Tracks the default branch (`dev`),
-    # which is now the product branch: upstream Zen plus the tree-style-tabs
-    # work that upstream declined, merged in rather than staged on a generated
-    # branch. (This used to track `nightly`, rebuilt by a GitHub Action; that
-    # branch is gone and dev carries the same content.) Pinned in flake.lock;
-    # bump with `nix flake update zen-src`. Intentionally pins its OWN nixpkgs
-    # (matched to the fork's Firefox version) rather than following ours, so a
-    # system nixpkgs bump can't drift the Firefox base out from under
-    # buildMozillaMach's patches.
-    zen-src.url = "github:joegoldin/zen-bonsai-browser";
+    # Bonsai pins its Firefox source. Share the toolchain with the host.
+    zen-src = {
+      url = "github:joegoldin/zen-bonsai-browser";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Community-maintained home-manager module for Zen Browser (profiles,
     # policies, containers, search, sine mods, … via the same
