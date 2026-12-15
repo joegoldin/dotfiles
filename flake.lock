@@ -2789,11 +2789,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797360258,
-        "narHash": "sha256-3ogErvNsBlGP1vh3CiL3pFc062GfzclLQjmRE7yKdlY=",
+        "lastModified": 1797364094,
+        "narHash": "sha256-eZmy/8IdBNOv72893aROmME9YWAUMpYOlVEzqb2L6VA=",
         "owner": "joegoldin",
         "repo": "zen-bonsai-browser",
-        "rev": "0ed792f379044f377c7d4d800d32f28496f269d0",
+        "rev": "3064d7130bb512239fafb6c0430db589cc2e11b1",
         "type": "github"
       },
       "original": {
