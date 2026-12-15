@@ -17,7 +17,6 @@
 
       programs.pi.coding-agent = {
         enable = true;
-        runtime = "bolt";
         environment = lib.filterAttrs (_: key: key.file != null) {
           CEREBRAS_API_KEY.file = ageKey "cerebras_api_key";
         };

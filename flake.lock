@@ -2049,7 +2049,8 @@
         "flake-parts": "flake-parts_4",
         "jail-nix": "jail-nix",
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "agent-skills",
+          "nixpkgs"
         ]
       },
       "locked": {
@@ -2062,7 +2063,6 @@
       },
       "original": {
         "owner": "joegoldin",
-        "ref": "master",
         "repo": "pi-nix",
         "type": "github"
       }
