@@ -354,8 +354,6 @@ in
       # Additional system packages
       environment.systemPackages = with pkgs; [
         config.services.pipewire.package.jack # Run JACK apps with pw-jack.
-        # Drivers
-        unstable.displaylink
 
         # System utils
         clinfo
