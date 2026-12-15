@@ -31,12 +31,14 @@ in
       };
     in
     {
-      nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+      nixpkgs = {
+        hostPlatform = lib.mkDefault "x86_64-linux";
+        overlays = [ inputs.nix-cachyos-kernel.overlays.default ];
+      };
 
       # Lanzaboote replaces systemd-boot for secure boot
       boot = {
-        kernelPackages =
-          inputs.nix-cachyos-kernel.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages-cachyos-rt-bore;
+        kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-rt-bore;
         loader = {
           systemd-boot.enable = lib.mkForce false;
           efi.canTouchEfiVariables = true;
