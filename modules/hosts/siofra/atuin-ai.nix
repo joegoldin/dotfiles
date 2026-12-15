@@ -25,12 +25,12 @@ let
   # is the Synthetic ID; LiteLLM matches on it and atuin sends it verbatim.
   models = [
     {
-      model = "hf:deepseek-ai/DeepSeek-V4.1-Flash-1017";
-      name = "DeepSeek V4.1 Flash 1017";
+      model = "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214";
+      name = "DeepSeek V4.1 Flash 1214";
       description = "DeepSeek V4.1 Flash via Synthetic";
     }
   ];
-  defaultModel = "hf:deepseek-ai/DeepSeek-V4.1-Flash-1017";
+  defaultModel = "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214";
 in
 {
   den.aspects.siofra.nixos =

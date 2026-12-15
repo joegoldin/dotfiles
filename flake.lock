@@ -66,11 +66,11 @@
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1797295871,
-        "narHash": "sha256-LHy+g5GXE1VSQkcHB1xZHs5mi3lfkebgjN2XgtgC1IY=",
+        "lastModified": 1797308794,
+        "narHash": "sha256-DYOIvfr9ZBn6B4s1ZgNq82SHoW4jybq5TaZ3G6bH+o4=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "d5b28650d8483a0cf3ae296afe42a6db6b0ab4d2",
+        "rev": "13f446f58a1f03c417dd61fa2085f4990cf6770d",
         "type": "github"
       },
       "original": {
