@@ -1,8 +1,4 @@
-# Atuin shell history, synced against the self-hosted server, plus Atuin AI
-# (`?` on an empty prompt) against the self-hosted AI server on siofra
-# (modules/hosts/siofra/atuin-ai.nix). Its own aspect (not part of fish)
-# because it also integrates with bash and owns the agenix key wiring; rides on
-# the joe user aspect like fish does.
+# Atuin shell history and Threads, synced against the self-hosted server.
 { inputs, ... }:
 let
   domains = import "${inputs.dotfiles-secrets}/domains.nix";
@@ -10,38 +6,19 @@ in
 {
   den.aspects.atuin.homeManager =
     {
-      config,
       lib,
       pkgs,
       ...
     }:
-    let
-      inherit (pkgs.unstable) atuin;
-
-      # The AI server rejects requests without its bearer token. atuin reads
-      # any setting from ATUIN_<SECTION>__<KEY>, so inject ai.api_token from
-      # agenix at launch rather than writing it into the store-backed
-      # config.toml. Hosts without the secret just get 401s from `?`.
-      atuinWithAiToken = pkgs.symlinkJoin {
-        # home-manager gates options on .version and runs lib.getExe on it.
-        pname = "atuin";
-        inherit (atuin) version;
-        meta.mainProgram = "atuin";
-        paths = [ atuin ];
-        buildInputs = [ pkgs.makeWrapper ];
-        postBuild = ''
-          wrapProgram $out/bin/atuin \
-            --run 'if [ -r /run/agenix/atuin_ai_api_token ]; then export ATUIN_AI__API_TOKEN="$(cat /run/agenix/atuin_ai_api_token)"; fi'
-        '';
-      };
-    in
     {
       programs.atuin = {
         enable = true;
-        package = atuinWithAiToken;
+        package = pkgs.unstable.atuin;
         enableFishIntegration = true;
         enableBashIntegration = true;
         daemon.enable = true;
+        # Migrate the regular config file installed by the old activation hook.
+        forceOverwriteSettings = true;
         settings = {
           # The daemon watches Pi's JSONL sessions directly; no Pi hook is
           # needed for Threads. Its optional shell-history hook is separate.
@@ -58,13 +35,6 @@ in
           accept_with_backspace = true;
           accept_past_line_start = true;
           command_chaining = true;
-          ai = {
-            enabled = true;
-            endpoint = "https://${domains.atuinAiDomain}";
-            # "auto" would infer this from a non-Hub address too; explicit so a
-            # misconfigured endpoint never falls back to the Hub login flow.
-            endpoint_protocol = "oss";
-          };
         };
       };
 
@@ -84,16 +54,5 @@ in
         fi
       '';
 
-      # Atuin AI's /model writes the chosen model back into config.toml, which
-      # fails on a read-only store symlink. Install a real copy instead; each
-      # switch overwrites on-disk edits with the in-tree settings.
-      xdg.configFile."atuin/config.toml".enable = lib.mkForce false;
-      home.activation.atuinConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        mkdir -p ${config.xdg.configHome}/atuin
-        rm -f ${config.xdg.configHome}/atuin/config.toml
-        install -m644 ${
-          (pkgs.formats.toml { }).generate "atuin-config" config.programs.atuin.settings
-        } ${config.xdg.configHome}/atuin/config.toml
-      '';
     };
 }

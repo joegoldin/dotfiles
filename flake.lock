@@ -66,11 +66,11 @@
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1797358944,
-        "narHash": "sha256-bwmA6YcJuOWWRlfaWjU9ZKQoEobhvfwNvjyHFFE+NzU=",
+        "lastModified": 1797361650,
+        "narHash": "sha256-uIpbcDrbqGPJCo9qo5CNN74FXNKfFC+lTAdccNIog4U=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "d749e50961f70225c06a5ffaddd14fface144517",
+        "rev": "4b76d09ea291f639091d9ccc4df58a7ebc9e5120",
         "type": "github"
       },
       "original": {
@@ -580,11 +580,11 @@
     "dotfiles-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796257228,
-        "narHash": "sha256-/a89/+zyivk7cvJmkXxS4tVoaf5TZ3Z2Qf0pNScQ5DU=",
+        "lastModified": 1797361708,
+        "narHash": "sha256-FKpIEx/gsiLThW4txxHF++8ONdPWHjEifcfgelk0W5g=",
         "owner": "joegoldin",
         "repo": "dotfiles-secrets",
-        "rev": "34cf2b83df8b9110c781497dccc1032c2f1b6f33",
+        "rev": "fe78c9ae3ec81bce212f2e28da1e6a5f44f6c79c",
         "type": "github"
       },
       "original": {
@@ -2052,11 +2052,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797358804,
-        "narHash": "sha256-XthzkaOQnnebkodSe0qtoYmpe+WkOocOOrFdXTGGe98=",
+        "lastModified": 1797361567,
+        "narHash": "sha256-jOXA673y1Q5QeYIU2x7xGHA6wxS6MzLdS/eoh4u0ZgY=",
         "owner": "joegoldin",
         "repo": "pi-nix",
-        "rev": "79e0fd3ad258e1a7bc58e77f785bf406d4773b76",
+        "rev": "8b13cdbe8795047b492737bf7355106d04c41ff2",
         "type": "github"
       },
       "original": {
