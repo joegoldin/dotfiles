@@ -94,6 +94,7 @@
         ];
 
         misc = [
+          unstable.atproto-goat # goat
           unstable.calcurse
           chromedriver
           unstable.gws # Google Workspace CLI (calendar, drive, docs, sheets, slides)
