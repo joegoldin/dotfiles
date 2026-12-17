@@ -67,11 +67,11 @@
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1797377404,
-        "narHash": "sha256-9SZlsNdEeF6BC+rsQJzkudrDha2uzTT9w432JcXGx7M=",
+        "lastModified": 1797546487,
+        "narHash": "sha256-lBBO0Ce2rQbyjr4xN7osPx6zD+ITNY1jAbM75/VHn8o=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "52a5fa33a7ebd1fa1fa8f6947244a7726230bcfc",
+        "rev": "70ef796067418f079ac3043ff3739660db9b8f64",
         "type": "github"
       },
       "original": {
@@ -117,11 +117,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795117010,
-        "narHash": "sha256-DGc1bkrAygbj+bH4Kk4QBEPkBSjSrefpEyhZ612jdZA=",
+        "lastModified": 1797546361,
+        "narHash": "sha256-QEOhLRsx3qS9WwPX2TpaMStawK81ASZAtqsY5cbkvcI=",
         "owner": "joegoldin",
         "repo": "agent-statusline",
-        "rev": "b40f2739e7fa4e3db48ae70db15f7dd6da85f3fb",
+        "rev": "612083c9f69c6c7e6ed192d6c725ca68d1d32d7d",
         "type": "github"
       },
       "original": {
@@ -2054,11 +2054,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797377332,
-        "narHash": "sha256-3LQh6FDJFOe++tld35J+jmQZxq9/nwtQFfJs+mnpaWk=",
+        "lastModified": 1797546416,
+        "narHash": "sha256-tc7IyE6IzEof6qdyZpVuHa8yhoi+4XNU7NJYiVSa9ak=",
         "owner": "joegoldin",
         "repo": "pi-nix",
-        "rev": "c9733ec533b52f95e8dfd4b36f0e9ea374bbca30",
+        "rev": "45b18cf71e488bf94e283192a60cc39081a00e60",
         "type": "github"
       },
       "original": {
