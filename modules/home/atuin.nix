@@ -38,6 +38,12 @@ in
         };
       };
 
+      # Home Manager generates `atuin init fish` without the live Threads settings.
+      programs.fish.interactiveShellInit = lib.mkAfter ''
+        bind ctrl-t _atuin_ai_resume
+        bind -M insert ctrl-t _atuin_ai_resume
+      '';
+
       # Symlink atuin's encryption key from agenix so it stays in sync across hosts.
       # Skips on hosts that don't manage atuin_key via agenix.
       home.activation.linkAtuinKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

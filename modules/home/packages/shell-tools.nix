@@ -9,6 +9,12 @@ _: {
         enableBashIntegration = true;
       };
 
+      # Keep the file picker available when Atuin takes Ctrl+T for Threads.
+      fish.interactiveShellInit = ''
+        bind alt-t skim-file-widget
+        bind -M insert alt-t skim-file-widget
+      '';
+
       direnv = {
         enable = true;
         enableBashIntegration = true;
