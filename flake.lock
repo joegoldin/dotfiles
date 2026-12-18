@@ -67,11 +67,11 @@
         "vfkit-src": "vfkit-src"
       },
       "locked": {
-        "lastModified": 1797546487,
-        "narHash": "sha256-lBBO0Ce2rQbyjr4xN7osPx6zD+ITNY1jAbM75/VHn8o=",
+        "lastModified": 1797611840,
+        "narHash": "sha256-/vVvDLJJmRdTfVSsq9fk+6n8Q+VlXkagrrlKkSf9w08=",
         "owner": "joegoldin",
         "repo": "agent-skills",
-        "rev": "70ef796067418f079ac3043ff3739660db9b8f64",
+        "rev": "413967c2efd872481c491e0d79d3420b701eb70e",
         "type": "github"
       },
       "original": {
@@ -175,11 +175,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797610227,
-        "narHash": "sha256-j0gSr5W2y6hy9vm5sCoPvxvDWmZBco6tDLEwv87Q2sg=",
+        "lastModified": 1797232340,
+        "narHash": "sha256-EQ0o92dN5AxJmPRtuhIllTpu1QP0AIDOVg5bcZfcUIs=",
         "owner": "joegoldin",
         "repo": "audiomemo",
-        "rev": "be6737ea411ed942070e7b305e7bfbf26a7337a1",
+        "rev": "3740b1afa1a837541b0f7512effcb7729148b548",
         "type": "github"
       },
       "original": {
@@ -2054,11 +2054,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797546416,
-        "narHash": "sha256-tc7IyE6IzEof6qdyZpVuHa8yhoi+4XNU7NJYiVSa9ak=",
+        "lastModified": 1797611812,
+        "narHash": "sha256-eYCbHAUo38XepPdXMQfneLtug5c6XmX/a8+2VW8rLVU=",
         "owner": "joegoldin",
         "repo": "pi-nix",
-        "rev": "45b18cf71e488bf94e283192a60cc39081a00e60",
+        "rev": "01cf8d571759f89781c6cf0e385e292ade20dc74",
         "type": "github"
       },
       "original": {
