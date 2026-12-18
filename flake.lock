@@ -2806,11 +2806,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797364094,
-        "narHash": "sha256-eZmy/8IdBNOv72893aROmME9YWAUMpYOlVEzqb2L6VA=",
+        "lastModified": 1797549385,
+        "narHash": "sha256-lYF5r+KeRGtveck3Kya4x+SPeJax+7wPQPf6rpfcXxc=",
         "owner": "joegoldin",
         "repo": "zen-bonsai-browser",
-        "rev": "3064d7130bb512239fafb6c0430db589cc2e11b1",
+        "rev": "cfbcf11232edd76fab5731ef92bc755ba7e21e28",
         "type": "github"
       },
       "original": {
