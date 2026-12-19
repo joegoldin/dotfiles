@@ -6,7 +6,7 @@
 | --- | --- |
 | CLI tools and workstation package lists | [Home Manager packages](../../../../modules/home/packages/) |
 | Per-app settings | [Home Manager modules](../../../../modules/home/); for example, [Ghostty](../../../../modules/home/ghostty/default.nix) selects the unstable package and imports its [terminal settings](../../../../modules/home/ghostty/_settings.nix). |
-| Package versions and patches | [`flake.lock`](../../../../flake.lock) pins the inputs. [Package sets](../../../../modules/flake/package-sets.nix) select stable or unstable nixpkgs; [overlays](../../../../modules/flake/_overlays/default.nix) patch dependencies. |
+| Package versions and patches | [`flake.lock`](../../../../flake.lock) pins the inputs. [Package sets](../../../../modules/flake/package-sets.nix) select stable or unstable nixpkgs; [overlays](../../../../modules/flake/overlays/_lib/default.nix) patch dependencies. |
 | Local packages | [Recipes](../../../../modules/flake/_pkgs/default.nix) are available to modules as `customPackages`. For example, [MonMux](../../../../modules/flake/_pkgs/monmux.nix) is a local recipe you can build with `nix build .#monmux`. |
 | Mac applications | [Homebrew casks](../../../../modules/hosts/torrent/homebrew.nix) and [Mac App Store selections](../../../../modules/hosts/torrent/apps.nix) |
 | AI tools | [Agent modules](../../../../modules/ai/) adapt the shared [agent-skills](https://github.com/joegoldin/agent-skills) profiles to these hosts. |
@@ -60,7 +60,7 @@ The local `just` recipes use `nh` and this checkout. They select `torrent` on ma
 
 | Subsystem | Start here |
 | --- | --- |
-| Terminal and editor | [Rex](../../../../modules/home/rex.nix), [Linux service](../../../../modules/home/rex-linux.nix), [Mac integration](../../../../modules/home/rex-darwin.nix), [Gram settings and extensions](../../../../modules/home/_gram/) |
+| Terminal and editor | [Rex](../../../../modules/home/rex/default.nix), [Linux service](../../../../modules/home/rex/linux.nix), [Mac integration](../../../../modules/home/rex/darwin.nix), [Gram settings and extensions](../../../../modules/home/gram/_lib/) |
 | User scripts and disposable guests | [Script builder](../../../../modules/home/bin/_module.nix) and [microVM generator and fixtures](../../../../modules/_data/microvm/) |
-| Recovery and deployment | [Tailnet unlock](../../../../modules/services/tailnet-unlock.nix), [Elphael’s initrd SSH setup](../../../../modules/hosts/elphael/unlock.nix), [Rennala’s disk layout](../../../../modules/hosts/rennala/_disk-config.nix), and the [deployment recipes](../../../../Justfile) |
-| Pi Manager | [Rennala’s controller](../../../../modules/hosts/rennala/pi-manager.nix) and [its launcher check](../../../../modules/flake/pi-manager-checks.nix) |
+| Recovery and deployment | [Tailnet unlock](../../../../modules/services/tailnet-unlock/default.nix), [Elphael’s initrd SSH setup](../../../../modules/hosts/elphael/unlock.nix), [Rennala’s disk layout](../../../../modules/hosts/rennala/_disk-config.nix), and the [deployment recipes](../../../../Justfile) |
+| Pi Manager | [Rennala’s controller](../../../../modules/hosts/rennala/pi-manager/default.nix) and [its launcher check](../../../../modules/hosts/rennala/pi-manager/checks.nix) |

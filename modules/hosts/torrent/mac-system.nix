@@ -80,7 +80,7 @@ in
               "/Users/${username}/.codex/skydive/Skydive.app"
               "/Applications/ChatGPT.app"
               "/Users/${username}/Applications/Home Manager Apps/Gram.app"
-              (import ../../home/_rex/darwin-app.nix).app
+              (import ../../home/rex/_lib/darwin-app.nix).app
               "/Applications/Xcode.app"
               "/Applications/Android Studio.app"
               "/Applications/Xcode.app/Contents/Applications/DeviceHub.app"

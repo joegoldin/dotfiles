@@ -1,4 +1,4 @@
-# Server host identities; workstation login keys and agents live in home/local-ssh.nix.
+# Server host identities; workstation login keys and agents live in home/local-ssh/default.nix.
 _: {
   den.aspects.ssh-host-keys = {
     nixos.imports = [ ./_ssh-host-keys.nix ];

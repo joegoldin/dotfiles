@@ -19,13 +19,15 @@
 
 ## Add an aspect or host
 
-Define `den.aspects.<name>` in a module under `home/`, `system/`, `services/`, `ai/`, or `nix/` inside [`modules/`](../../../../modules/). Import any upstream option module inside the class that uses it. Then include the aspect on the intended host or user. A selected feature can set its upstream `enable` option; it does not need a second dotfiles enable switch. Platform guards still matter. For example, the [vLLM aspect](../../../../modules/ai/vllm.nix) installs the ROCm application when selected; the GPU hosts currently leave it out.
+Define `den.aspects.<name>` in a module under `home/`, `system/`, `services/`, `ai/`, or `nix/` inside [`modules/`](../../../../modules/). Import any upstream option module inside the class that uses it. Then include the aspect on the intended host or user. A selected feature can set its upstream `enable` option; it does not need a second dotfiles enable switch. Platform guards still matter. For example, the [vLLM aspect](../../../../modules/ai/vllm/default.nix) installs the ROCm application when selected; the GPU hosts currently leave it out.
 
 For a new host, follow the entity and `includes` in [Elphael](../../../../modules/hosts/elphael/default.nix) or [Torrent](../../../../modules/hosts/torrent/default.nix). Keep generated hardware and disk modules behind underscore-prefixed paths and import them from the host. Declare the secrets the host may decrypt there. Keep the flake output name distinct from the machine’s login hostname when they differ. In this `jj` checkout, `jj status` shows whether a new module is tracked and visible to the Git-backed flake.
 
 Capture flake inputs in the outer module rather than passing all of them through `specialArgs`. Inner class modules can use those bindings. [Home Manager settings](../../../../modules/home/hm-settings.nix) use the host package set and forward `customPackages`. Module arguments for package values cannot select `imports`: the module system resolves imports first. For host overrides, normal Nix module priorities apply. In particular, plain list definitions merge; a plain definition overrides a list defined with `mkDefault`.
 
 ## Evaluation and build boundaries
+
+Put feature checks in `checks.nix` next to the feature’s `default.nix`. Keep test helpers in `_lib/` so `import-tree` skips them. Use [`modules/flake/checks/`](../../../../modules/flake/checks/) for checks that span features or hosts and have no single owner.
 
 `perSystem` is for platform-specific flake outputs such as packages and checks. Den entities describe managed hosts and users. The [microVM generator](../../../../modules/_data/microvm/module-gen.py) produces separate guest flakes outside that graph. A helper used by those flakes must remain independently importable.
 

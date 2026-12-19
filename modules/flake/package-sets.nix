@@ -24,7 +24,7 @@ let
       stable = mkSystemPackages inputs.nixpkgs;
       unstable = import inputs.nixpkgs-unstable {
         inherit system;
-        overlays = (import ./_overlays { inherit inputs packageSets; }).unstableOverlays;
+        overlays = (import ./overlays/_lib { inherit inputs packageSets; }).unstableOverlays;
         config = {
           allowUnfree = true;
           android_sdk.accept_license = true;

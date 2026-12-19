@@ -269,7 +269,7 @@ deploy-dectus IP USER="ubuntu":
     @echo "✅  Deployed to dectus VPS!"
 
 # For encrypted servers, UNLOCK_SECRETS_DIR points at a securely staged copy
-# of that target's enrolled /etc/secrets/initrd (see modules/services/tailnet-unlock.nix).
+# of that target's enrolled /etc/secrets/initrd (see modules/services/tailnet-unlock/default.nix).
 # Require the state before running the destructive installer.
 # erdtree is a Dell w/ a Broadcom BCM57800 NIC: the stock nixos-anywhere kexec
 # image lacks bnx2x firmware, so the installer boots but never gets network
@@ -622,6 +622,8 @@ secret *args:
 
 # ── Repo checks & maintenance ──────────────────────────────────────────────
 
+nix_system := arch() + "-" + if os() == "macos" { "darwin" } else { os() }
+
 # Validate flake outputs, then evaluate/build this system's checks in parallel.
 # Keep flake check's validation gate: nix-fast-build alone is not equivalent.
 [unix]
@@ -629,16 +631,16 @@ check: lint
     #!/usr/bin/env bash
     set -euo pipefail
     export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1 NIXPKGS_ALLOW_UNFREE=1 NIXPKGS_ALLOW_BROKEN=1
-    echo "🔍  Checking Nix config for {{ arch() }}-{{ os() }}..."
-    nix --extra-experimental-features 'nix-command flakes' flake check --no-build --impure --system {{ arch() }}-{{ os() }} --show-trace --option abort-on-warn true
-    nix-fast-build --flake '.#checks.{{ arch() }}-{{ os() }}' --impure --eval-workers 2 --max-jobs 2
+    echo "🔍  Checking Nix config for {{ nix_system }}..."
+    nix --extra-experimental-features 'nix-command flakes' flake check --no-build --impure --system {{ nix_system }} --show-trace --option abort-on-warn true
+    nix-fast-build --flake '.#checks.{{ nix_system }}' --impure --eval-workers 2 --max-jobs 2
     echo "✅  Check completed!"
 
 # Build an attribute set without activation (e.g. just fast-build packages).
 # Limit evaluation concurrency: each worker can use several GiB of RAM.
 [unix]
 fast-build target="checks" *args="":
-    nix-fast-build --flake '.#{{ target }}.{{ arch() }}-{{ os() }}' --eval-workers 2 --max-jobs 2 {{ args }}
+    nix-fast-build --flake '.#{{ target }}.{{ nix_system }}' --eval-workers 2 --max-jobs 2 {{ args }}
 
 # Format all nix files (nixfmt)
 [unix]

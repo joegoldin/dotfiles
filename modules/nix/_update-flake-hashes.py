@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 CRANE_HASHES = ROOT / "modules/system/_punktfunk/crane/git-hashes.json"
-GRAM_HASH = ROOT / "modules/home/_gram/vendor-hash.json"
+GRAM_HASH = ROOT / "modules/home/gram/_lib/vendor-hash.json"
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes"]
 
 
@@ -73,7 +73,7 @@ def gram_vendor_hash():
           let
             flake = builtins.getFlake (toString ./.);
             pkgs = flake.inputs.nixpkgs-unstable.legacyPackages.${builtins.currentSystem};
-            gram = import ./modules/home/_gram/package.nix {
+            gram = import ./modules/home/gram/_lib/package.nix {
               inherit pkgs;
               src = flake.inputs.gram;
               rustOverlay = flake.inputs.gram-rust-overlay;
