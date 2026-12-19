@@ -21,13 +21,13 @@
         Bluetooth = storePlugin "3.1.1" "f07f7b74f31da15b5e3a8234a3f00faa01365b56b8f496aca7bb79120be7b8a5";
         hltb-for-deck = storePlugin "2.0.12" "bd54a23b0b8ec0798aa590e5be236522a593529d7680e77fb888e2971bf3d558";
         SDH-AudioLoader = storePlugin "1.6.1" "fd5a090c2e2cd4da6723d7bd08937ab31b9f8d4663510431713da531343e303f";
-        decky-steamgriddb = storePlugin "1.7.1" "6d6eca184677dc9ff7736439ee7a575ca8ab386c5ffb1627d446bc43dbd1ecf3";
-        MagicPodsDecky = storePlugin "2.0.14" "d4a5b9d01d35838cb218a15409aa0797025f3cc9bd7edf89b54f22b155531c0f";
-        protondb-decky = storePlugin "1.2.0" "54fadb8faec26bb8667a6fd7c61167bc4e5584414f142ae455c74a381ee23891";
+        decky-steamgriddb = storePlugin "1.8.1" "e84f5b1f111af8862b06218479491fbf61036e1bfd9f16f93f9901e9b9ebc5e0";
+        MagicPodsDecky = storePlugin "2.0.25" "d06db1056c38c1217b502815edf4356681d8312c071f601cc2edb7b6e80998dd";
+        protondb-decky = storePlugin "1.3.4" "90a3453ac02709cad64096e7539fd8141fa56f99ae3441fc24a4990dc9684358";
         SDH-AnimationChanger = storePlugin "1.3.2" "f2c62b90ca60d8a80b6d0f75d8027552b1509c7a05842c6f4a24a9072846d133";
-        SDH-CssLoader = storePlugin "2.1.2" "1a1e8f4dded8494febe56df16429ef5bba1e5b8feb3fd989d5808fbef0d71350";
+        SDH-CssLoader = storePlugin "2.1.3" "99beaf1374af82408e6d056e0b0147e5fca544e1035fa7ab88419231697bc231";
         SDH-GameThemeMusic = storePlugin "1.7.1-1" "9ce293ab4db212c03c6b96dfbc5e4d92e874d33387463f53223773921f75a80e";
-        TabMaster = storePlugin "2.15.0" "bd77e1b8b97da1603e36f3fd8d91caf3b48932a353ffbaca3e91749dc266328f";
+        TabMaster = storePlugin "3.1.1" "cbbea485a2cf74f96980146fdb5d1266de9fe773316bdb0328be043120748dfd";
         dock-display = pkgs.fetchurl {
           url = "https://github.com/Kernien/dock-display/releases/download/v1.0.0/dock-display.zip";
           hash = "sha256-+Qrj5ZhI+14qH3c5hA9jFEP1uWDyPIKTP5taN+SC2sw=";
