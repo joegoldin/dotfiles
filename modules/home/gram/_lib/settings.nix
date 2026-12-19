@@ -1,3 +1,4 @@
+{ profileDirectory }:
 {
   base_keymap = "VSCode";
   icon_theme = "Catppuccin Mocha";
@@ -10,6 +11,7 @@
   };
 
   terminal = {
+    shell.program = "${profileDirectory}/bin/fish";
     font_family = "TX02 Nerd Font Mono";
     toolbar = {
       breadcrumbs = false;

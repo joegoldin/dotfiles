@@ -40,6 +40,8 @@ let
   grcSrc = pkgs.runCommand "grc.fish-src" { } ''
     cp -r ${pkgs.fishPlugins.grc.src} $out
     chmod -R +w $out
+    # devenv launches interactive shells via env; grc would pipe both output streams.
+    sed -i '/^env$/d' $out/conf.d/executables
     substituteInPlace $out/conf.d/grc.fish \
       --replace-fail \
         "echo 'You need to install grc!'" \

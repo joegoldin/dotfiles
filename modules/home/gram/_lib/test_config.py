@@ -32,6 +32,7 @@ terminal_schema = (src / 'crates/settings/src/settings_content/terminal.rs').rea
 assert re.search(r'pub font_family: Option<FontFamilyName>', terminal_schema)
 defaults['terminal']['font_family'] = None
 check_keys(settings, defaults)
+assert settings['terminal']['shell'] == {'program': '/etc/profiles/per-user/test/bin/fish'}
 assert settings['terminal']['font_family'] == settings['buffer_font_family'] == 'TX02 Nerd Font Mono'
 assert (settings['buffer_font_size'], settings['ui_font_size']) == (15, 16)
 assert settings['git']['split_diff'] is True

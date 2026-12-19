@@ -31,7 +31,9 @@
                 p.tree-sitter-grammars.tree-sitter-nix
               ]))
             ];
-            settings = builtins.toJSON (import ./_lib/settings.nix);
+            settings = builtins.toJSON (
+              import ./_lib/settings.nix { profileDirectory = "/etc/profiles/per-user/test"; }
+            );
             keymap = builtins.toJSON (import ./_lib/keymap.nix);
           }
           ''

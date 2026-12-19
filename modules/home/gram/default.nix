@@ -33,7 +33,7 @@
           "${config.xdg.dataHome}/gram/extensions"
         else
           "${config.home.homeDirectory}/Library/Application Support/Gram/extensions";
-      settings = import ./_lib/settings.nix // {
+      settings = import ./_lib/settings.nix { inherit (config.home) profileDirectory; } // {
         # Nixpkgs dropped the archived erlang-ls. Gram also supports its successor.
         languages.Erlang.language_servers = [
           "elp"
