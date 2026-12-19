@@ -41,6 +41,11 @@ in
         nixpkgs.pkgs = packageSets.x86_64-linux.unstableSystem;
         nix.registry.nixpkgs.flake = lib.mkForce inputs.nixpkgs-unstable;
 
+        # Unstable's 5.8.1 build misses @types/babel__traverse in pnpm's offline store.
+        nixpkgs.overlays = [
+          (_: _: { inherit (packageSets.x86_64-linux.plain) bash-language-server; })
+        ];
+
         imports = [
           inputs.jovian-nixos.nixosModules.default
           inputs.agenix.nixosModules.default
