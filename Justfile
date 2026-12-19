@@ -219,19 +219,25 @@ build-to-melina host="192.168.0.236" port="222":
     {{ with_github_auth }} nh os switch . -H melina --target-host "$SSH_USER@{{ host }}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Rebuilt melina!"
 
-# Rebuild and switch the Steam Deck over SSH (pass an IP to override its Tailscale name)
+# Build on erdtree and switch the Steam Deck over SSH (pass an IP to override its Tailscale name)
 [unix]
-[arg("local", long="local", value="yes", help="Build here instead of on the Steam Deck")]
-build-to-malenia $host="malenia" $local="no":
+[arg("deck", long="deck", value="yes", help="Build on the Steam Deck instead of erdtree")]
+[arg("local", long="local", value="yes", help="Build here instead of on erdtree")]
+build-to-malenia $host="malenia" $deck="no" $local="no":
     #!/usr/bin/env bash
     set -euo pipefail
+    if [ "$deck" = "yes" ] && [ "$local" = "yes" ]; then
+      echo "Choose either --deck or --local, not both." >&2
+      exit 2
+    fi
     echo "🔨  Rebuilding NixOS on malenia 🎮..."
     SSH_USER=$(just _secret-domain sshUser)
     SSH_TARGET="$SSH_USER@$host"
-    # Default to the Deck's native x86_64 builder. --local still switches the Deck.
     HOST_ARGS=(--target-host "$SSH_TARGET")
-    if [ "$local" = "no" ]; then
+    if [ "$deck" = "yes" ]; then
       HOST_ARGS+=(--build-host "$SSH_TARGET")
+    elif [ "$local" = "no" ]; then
+      HOST_ARGS+=(--build-host "$SSH_USER@erdtree")
     fi
     {{ with_github_auth }} nh os switch . -H malenia "${HOST_ARGS[@]}" \
       --elevation-strategy "$(command -v sudo)" --accept-flake-config
