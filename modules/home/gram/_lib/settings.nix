@@ -1,6 +1,6 @@
 { profileDirectory }:
 {
-  base_keymap = "VSCode";
+  base_keymap = "JetBrains";
   icon_theme = "Catppuccin Mocha";
 
   ui_font_size = 16;

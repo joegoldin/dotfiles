@@ -36,7 +36,16 @@ assert settings['terminal']['shell'] == {'program': '/etc/profiles/per-user/test
 assert settings['terminal']['font_family'] == settings['buffer_font_family'] == 'TX02 Nerd Font Mono'
 assert (settings['buffer_font_size'], settings['ui_font_size']) == (15, 16)
 assert settings['git']['split_diff'] is True
-assert keymap[-1]['bindings']['cmd-q cmd-q'] == 'gram::Quit'
+assert settings['base_keymap'] == 'JetBrains'
+workspace = next(row for row in keymap if row.get('context') == 'Workspace')['bindings']
+editor = next(row for row in keymap if row.get('context') == 'Editor && mode == full')['bindings']
+assert workspace['shift shift'] == 'file_finder::Toggle'
+assert workspace['ctrl-`'] == workspace['ctrl-shift-`'] == 'terminal_panel::ToggleFocus'
+assert workspace['secondary-p'] == editor['secondary-p'] == 'command_palette::Toggle'
+assert editor['secondary-shift-p'] == 'editor::ShowSignatureHelp'
+assert editor['secondary-shift-r'] == 'editor::Format'
+assert keymap[-1]['bindings']['secondary-q'] is None
+assert keymap[-1]['bindings']['secondary-q secondary-q'] == 'gram::Quit'
 assert next(row for row in keymap if row.get('context') == 'Terminal')['bindings']['shift-enter'] == ['terminal::SendText', '\x1b\r']
 
 language = Language(tree_sitter_nix.language())
