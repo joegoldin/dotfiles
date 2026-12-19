@@ -49,6 +49,8 @@
               email = "joe@joegold.in";
             };
 
+            ui.default-command = "log";
+
             # Use Watchman to find changes when jj snapshots, but don't pin
             # idle watches with a background snapshot trigger.
             fsmonitor = {
