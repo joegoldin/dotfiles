@@ -45,9 +45,12 @@ in
     };
 
   # Linux-only bits.
-  den.aspects.nix-settings.nixos = {
+  den.aspects.nix-settings.nixos = { pkgs, ... }: {
     # Disable channels entirely - use flakes only
     nix.channel.enable = false;
+
+    # nh snapshots the running generation on the remote target before switching.
+    environment.systemPackages = [ pkgs.dix ];
 
     programs.nh = {
       enable = true;

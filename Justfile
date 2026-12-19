@@ -240,11 +240,12 @@ build-to-melina host="192.168.0.236" port="222":
     {{ with_github_auth }} nh os switch . -H melina --target-host "$SSH_USER@{{ host }}" --elevation-strategy passwordless --accept-flake-config
     echo "✅  Switched melina to the new NixOS configuration."
 
-# Build on erdtree and switch malenia (--deck to build on malenia, --local to build here; optional IP)
+# Build for malenia on erdtree and switch now or use --boot-only for the next reboot (optional IP)
 [unix]
 [arg("deck", long="deck", value="yes", help="Build on the Steam Deck instead of erdtree")]
 [arg("local", long="local", value="yes", help="Build here instead of on erdtree")]
-build-to-malenia $host="malenia" $deck="no" $local="no":
+[arg("boot_only", long="boot-only", value="yes", help="Set the next boot default without switching the running system")]
+build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no":
     #!/usr/bin/env bash
     set -euo pipefail
     if [ "$deck" = "yes" ] && [ "$local" = "yes" ]; then
@@ -260,16 +261,25 @@ build-to-malenia $host="malenia" $deck="no" $local="no":
     HOST_ARGS=(--target-host "$SSH_TARGET")
     if [ "$deck" = "yes" ]; then
       HOST_ARGS+=(--build-host "$SSH_TARGET")
-      echo "🔨  Building and switching NixOS on $target..."
+      builder="on $target"
     elif [ "$local" = "no" ]; then
       HOST_ARGS+=(--build-host "$SSH_USER@erdtree")
-      echo "🔨  Building NixOS on erdtree 🌳, then switching $target..."
+      builder="on erdtree 🌳"
     else
-      echo "🔨  Building NixOS locally, then switching $target..."
+      builder="locally"
     fi
-    {{ with_github_auth }} nh os switch . -H malenia "${HOST_ARGS[@]}" \
+    action=switch
+    if [ "$boot_only" = "yes" ]; then
+      action=boot
+    fi
+    echo "🔨  Building NixOS $builder for $target (nh os $action)..."
+    {{ with_github_auth }} nh os "$action" . -H malenia "${HOST_ARGS[@]}" \
       --elevation-strategy "$(command -v sudo)" --accept-flake-config
-    echo "✅  Switched malenia to the new NixOS configuration."
+    if [ "$action" = boot ]; then
+      echo "✅  Malenia will use the new NixOS configuration on next boot."
+    else
+      echo "✅  Switched malenia to the new NixOS configuration."
+    fi
 
 # Switch scarab (Pi) over SSH via nh.
 # Builds locally — aarch64 offloads to the virby linux builder — then copies the

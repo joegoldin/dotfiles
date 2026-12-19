@@ -43,6 +43,11 @@ in
             endpoint = "${caches.cellerURL}/"
             token-file = "$CREDENTIALS_DIRECTORY/celler-token"
             EOF
+            # network-online does not imply tailnet access. Wait inside the
+            # running service so an offline host can still finish activation.
+            until ${pkgs.curl}/bin/curl --silent --show-error --max-time 10 --output /dev/null "${caches.cellerURL}/"; do
+              sleep 30
+            done
             exec ${celler}/bin/celler watch-store --jobs 5 default-server:${attic.cacheName}
           '';
         };
