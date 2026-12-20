@@ -245,7 +245,8 @@ build-to-melina host="192.168.0.236" port="222":
 [arg("deck", long="deck", value="yes", help="Build on the Steam Deck instead of erdtree")]
 [arg("local", long="local", value="yes", help="Build here instead of on erdtree")]
 [arg("boot_only", long="boot-only", value="yes", help="Set the next boot default without switching the running system")]
-build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no":
+[arg("keep_going", long="keep-going", value="yes", help="Keep building independent packages after a build failure")]
+build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no" $keep_going="no":
     #!/usr/bin/env bash
     set -euo pipefail
     if [ "$deck" = "yes" ] && [ "$local" = "yes" ]; then
@@ -258,22 +259,25 @@ build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no":
     fi
     SSH_USER=$(just _secret-domain sshUser)
     SSH_TARGET="$SSH_USER@$host"
-    HOST_ARGS=(--target-host "$SSH_TARGET")
+    NH_ARGS=(--target-host "$SSH_TARGET")
     if [ "$deck" = "yes" ]; then
-      HOST_ARGS+=(--build-host "$SSH_TARGET")
+      NH_ARGS+=(--build-host "$SSH_TARGET")
       builder="on $target"
     elif [ "$local" = "no" ]; then
-      HOST_ARGS+=(--build-host "$SSH_USER@erdtree")
+      NH_ARGS+=(--build-host "$SSH_USER@erdtree")
       builder="on erdtree 🌳"
     else
       builder="locally"
+    fi
+    if [ "$keep_going" = "yes" ]; then
+      NH_ARGS+=(--keep-going)
     fi
     action=switch
     if [ "$boot_only" = "yes" ]; then
       action=boot
     fi
     echo "🔨  Building NixOS $builder for $target (nh os $action)..."
-    {{ with_github_auth }} nh os "$action" . -H malenia "${HOST_ARGS[@]}" \
+    {{ with_github_auth }} nh os "$action" . -H malenia "${NH_ARGS[@]}" \
       --elevation-strategy "$(command -v sudo)" --accept-flake-config
     if [ "$action" = boot ]; then
       echo "✅  Malenia will use the new NixOS configuration on next boot."
