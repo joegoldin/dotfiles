@@ -42,7 +42,16 @@ my account rather than a particular desktop.
 On a configured machine, `just build` builds its system without changing the
 running configuration. Use `just switch` to activate it now, or `just boot`
 on NixOS to use it on the next boot. The `build-to-*` recipes in the
-[Justfile](Justfile) **switch the remote host**, even when the build runs locally.
+[Justfile](Justfile) **switch the remote host** by default.
+
+Pass `--build-on HOST` or `--build-on USER@HOST` to any of these recipes to
+choose an SSH builder without changing the target. The builder must support
+the target platform. For example, to build on Elphael and select the new
+system for Malenia's next boot without switching the running session:
+
+```fish
+just build-to-malenia 192.168.8.200 --build-on elphael --boot-only --keep-going
+```
 
 For a specific machine, you can build its output directly. This builds
 Rennala without switching it or creating a `result` link:

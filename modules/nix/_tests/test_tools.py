@@ -28,6 +28,7 @@ class ToolRecipes(unittest.TestCase):
         shutil.copy(ROOT / "modules/nix/_update-packages.py", self.work / "modules/nix/_real-update-packages.py")
         shutil.copy(ROOT / "modules/nix/_review-closure-findings.py", self.work / "modules/nix")
         shutil.copy(ROOT / "modules/nix/_recipe-status.sh", self.work / "modules/nix")
+        shutil.copy(ROOT / "modules/nix/_build-host.sh", self.work / "modules/nix")
         (self.work / "modules/nix/_update-packages.py").write_text(
             'import os, runpy, sys\n'
             'if sys.argv[1] == "user":\n'
@@ -57,7 +58,8 @@ class ToolRecipes(unittest.TestCase):
                 "#!/usr/bin/env bash\n"
                 'printf "%s\\n" "$(basename "$0") $*" >> "$CALL_LOG"\n'
                 'case "$(basename "$0")" in\n'
-                '  nix) if [[ "$*" == *"flake check"* ]]; then exit "${VALIDATE_RC:-0}"; fi; '
+                '  nix) case ${DOTFILES_DOMAIN_KEY:-} in sshUser) echo tester; exit;; rennalaSshDomain) echo moon.test; exit;; esac; '
+                'if [[ "$*" == *"flake check"* ]]; then exit "${VALIDATE_RC:-0}"; fi; '
                 'if [[ "$*" == *"flake prefetch"* ]]; then echo \'{"storePath":"/nix/store/snapshot"}\'; fi; '
                 'if [[ "$*" == *"nixpkgs#grype"* ]]; then '
                 'while [[ "$1" != --command ]]; do shift; done; shift; exec "$@"; fi; '
@@ -65,6 +67,7 @@ class ToolRecipes(unittest.TestCase):
                 '  nix-fast-build) exit "${BUILD_RC:-0}" ;;\n'
                 '  nix-update) [[ "$*" != *broken* ]] || exit 1 ;;\n'
                 '  nh) [[ "${BUILD_RC:-0}" == 0 ]] || exit "$BUILD_RC"; '
+                'if [[ "$*" != *--out-link* ]]; then exit 0; fi; '
                 'while [[ "$1" != --out-link ]]; do shift; done; '
                 'ln -s /nix/store/test-system "$2" ;;\n'
                 '  sbomnix) exit "${SBOM_RC:-0}" ;;\n'
@@ -106,6 +109,69 @@ class ToolRecipes(unittest.TestCase):
             self.assertNotIn("progress", fields)
             reports.append((fields["state"], base64.b64decode(fields["title"]).decode()))
         return result.returncode, reports
+
+    def test_build_on_preserves_target_and_flags(self):
+        for recipe, args, target, expected in [
+            ("malenia", ["192.168.8.200", "--boot-only", "--keep-going"], "tester@192.168.8.200", "--keep-going"),
+            ("scarab", ["pi.test", "alice"], "alice@pi.test", "--fallback"),
+            ("melina", ["home.test", "222"], "tester@home.test", "--elevation-strategy passwordless"),
+            ("erdtree-skip-cache", [], "tester@erdtree", "--option substituters https://cache.nixos.org"),
+        ]:
+            with self.subTest(recipe=recipe):
+                result = self.run_recipe("build-to-" + recipe, *args, "--build-on", "bob@builder")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                call = self.calls()[-1]
+                self.assertIn(f"--target-host {target} --build-host bob@builder", call)
+                self.assertIn(expected, call)
+                self.assertIn("nh os boot" if recipe == "malenia" else "nh os switch", call)
+
+    def test_cloud_builder_defaults_and_override(self):
+        for args in [[], ["--build-on", "elphael"]]:
+            result = self.run_recipe("build-to-all", *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            calls = [c for c in self.calls() if c.startswith("nh ")][-5:]
+            self.assertEqual(len(calls), 5)
+            for call, host in zip(calls, ["erdtree", "siofra", "moon.test", "dectus", "farum-azula"]):
+                builder = "elphael" if args else host
+                self.assertIn(f"--target-host tester@{host} --build-host tester@{builder}", call)
+            self.assertIn("--fallback", calls[2])
+
+    def test_builder_shortcuts_and_defaults(self):
+        for args, builder in [
+            (["build-to-malenia"], "tester@erdtree"),
+            (["build-to-malenia", "deck.test", "--deck"], "tester@deck.test"),
+            (["build-to-malenia", "--local"], None),
+            (["build-to-erdtree", "--local"], None),
+            (["build-to-scarab"], None),
+            (["build-to-melina"], None),
+            (["build-to-erdtree-skip-cache"], None),
+        ]:
+            with self.subTest(args=args):
+                result = self.run_recipe(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                call = self.calls()[-1]
+                self.assertIn("nh os switch", call)
+                if builder:
+                    self.assertIn(f"--build-host {builder}", call)
+                else:
+                    self.assertNotIn("--build-host", call)
+
+    def test_cloud_build_failure_stops_sequence(self):
+        result = self.run_recipe("build-to-all", "--build-on", "elphael", BUILD_RC="17")
+        self.assertEqual(result.returncode, 17, result.stderr)
+        self.assertEqual(len([c for c in self.calls() if c.startswith("nh ")]), 1)
+        self.assertNotIn("Switched", result.stdout)
+
+    def test_builder_selection_conflicts(self):
+        for args in [("build-to-erdtree", "--local"), ("build-to-malenia", "--deck"), ("build-to-malenia", "--local")]:
+            result = self.run_recipe(*args, "--build-on", "elphael")
+            self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(any(c.startswith("nh ") for c in self.calls()))
+
+    def test_local_build_on_forwards_other_nh_args(self):
+        result = self.run_recipe("build", "--build-on", "elphael", "--keep-going")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any("--build-host tester@elphael --keep-going" in c for c in self.calls()))
 
     def test_build_reports_outcome_without_arguments(self):
         for code, state in [(0, "done"), (17, "error"), (130, "idle")]:

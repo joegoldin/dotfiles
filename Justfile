@@ -64,10 +64,14 @@ _nh-os action *args="": system-info _check-maintenance
     esac
     just _show-build-prediction "$host"
     start=$(date +%s)
-    [ -n "{{ args }}" ] && echo "📦  Extra nh args: {{ args }}"
+    source modules/nix/_build-host.sh
+    read -r -a extra <<< {{ quote(args) }}
+    local_nh_args "${extra[@]}" || exit $?
+    set -- "${NH_ARGS[@]}"
+    (( $# )) && echo "📦  Extra nh args: $*"
     flake=.
     update_lock=false
-    for arg in {{ args }}; do
+    for arg in "$@"; do
       case "$arg" in
         -u | --update | -U | --update-input | --update-input=* | --recreate-lock-file | --commit-lock-file)
           update_lock=true ;;
@@ -85,7 +89,7 @@ _nh-os action *args="": system-info _check-maintenance
       fi
       flake="path:$snapshot"
     fi
-    {{ with_github_auth }} nh os {{ action }} "$flake" -H "$host" --accept-flake-config {{ args }}
+    {{ with_github_auth }} nh os {{ action }} "$flake" -H "$host" --accept-flake-config "$@"
     just _finish-build "$host" "$start" $?
 
 [private]
@@ -103,7 +107,10 @@ _nh-darwin action *args="": system-info _check-maintenance
     esac
     just _show-build-prediction "darwin"
     start=$(date +%s)
-    set -- {{ args }}
+    source modules/nix/_build-host.sh
+    read -r -a extra <<< {{ quote(args) }}
+    local_nh_args "${extra[@]}" || exit $?
+    set -- "${NH_ARGS[@]}"
     (( $# )) && echo "📦  Extra nh args: $*"
     {{ with_github_auth }} nh darwin {{ action }} . -H "$host" --accept-flake-config "$@"
     just _finish-build "darwin" "$start" $?
@@ -111,200 +118,129 @@ _nh-darwin action *args="": system-info _check-maintenance
 # ── Remote rebuilds (existing hosts) ──────────────────────────────────────
 # Use tailnet names for enrolled hosts; SSH users come from dotfiles-secrets.
 
-# Build and switch on each cloud host in sequence
+# Build and switch each cloud host in sequence (optionally use one builder)
 [unix]
-build-to-all: build-to-erdtree build-to-siofra build-to-rennala build-to-dectus build-to-farum-azula
-
-# Build and switch on dectus (pass --local to build here)
-[unix]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [script]
-build-to-dectus local="":
+build-to-all $build_on="":
     set -euo pipefail
-    SSH_USER=$(just _secret-domain sshUser)
-    # Default: build in place on the box. --local: build here (omit --build-host;
-    # localhost would ssh to :22).
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@dectus")
-    if [ "{{ local }}" = "--local" ]; then
-      BUILD_HOST_ARGS=()
-      echo "🔨  Building NixOS locally, then switching dectus 🛗..."
-    else
-      echo "🔨  Building and switching NixOS on dectus 🛗..."
-    fi
-    {{ with_github_auth }} nh os switch . -H dectus --target-host "$SSH_USER@dectus" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
-    echo "✅  Switched dectus to the new NixOS configuration."
+    set --
+    if [[ -n $build_on ]]; then set -- --build-on "$build_on"; fi
+    for machine in erdtree siofra rennala dectus farum-azula; do
+      just "build-to-$machine" "$@"
+    done
 
-# Build and switch on rennala (pass --local to build here)
+# Build and switch on dectus (override with --local or --build-on HOST)
 [unix]
+[arg("local", long="local", value="yes", help="Build here instead of on the target")]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [script]
-build-to-rennala local="":
-    set -euo pipefail
-    SSH_DOMAIN=$(just _secret-domain rennalaSshDomain)
-    SSH_USER=$(just _secret-domain sshUser)
-    # Default: build in place on the box. --local: build here (omit --build-host;
-    # localhost would ssh to :22).
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@$SSH_DOMAIN")
-    if [ "{{ local }}" = "--local" ]; then
-      BUILD_HOST_ARGS=()
-      echo "🔨  Building NixOS locally, then switching rennala 🌙..."
-    else
-      echo "🔨  Building and switching NixOS on rennala 🌙..."
-    fi
-    {{ with_github_auth }} nh os switch . -H rennala --target-host "$SSH_USER@$SSH_DOMAIN" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config --fallback
-    echo "✅  Switched rennala to the new NixOS configuration."
+build-to-dectus $local="no" $build_on="":
+    source modules/nix/_build-host.sh
+    build_cloud dectus "$build_on" "$local"
 
-# Rebuild farum-azula (aarch64, Oracle ARM). Default builds ON the box. On an
-# Apple-Silicon Mac, `--local` builds here instead: aarch64-linux offloads to
-# the virby linux builder (native ARM under HVF), which is fast and correct —
-# unlike x86_64 hosts, where cross-building aarch64 goes through QEMU emulation
-# and segfaults on large C builds (e.g. openldap), hence the default stays remote.
-
-# Build and switch on farum-azula (pass --local to build here)
+# Build and switch on rennala (override with --local or --build-on HOST)
 [unix]
+[arg("local", long="local", value="yes", help="Build here instead of on the target")]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [script]
-build-to-farum-azula local="":
-    set -euo pipefail
-    SSH_USER=$(just _secret-domain sshUser)
-    # Default: build on the box (--build-host = target). --local: build here —
-    # OMIT --build-host so nh builds in-process on the Mac
-    # (aarch64-linux offloads to virby, HVF-accelerated), then copies the result
-    # over. (--build-host localhost would instead ssh to localhost:22.)
-    BUILD_HOST=(--build-host "$SSH_USER@farum-azula")
-    if [ {{ quote(local) }} = "--local" ]; then
-      BUILD_HOST=()
-      echo "🔨  Building NixOS locally, then switching farum-azula 🐉..."
-    else
-      echo "🔨  Building and switching NixOS on farum-azula 🐉..."
-    fi
-    {{ with_github_auth }} nh os switch . -H farum-azula \
-      --target-host "$SSH_USER@farum-azula" \
-      "${BUILD_HOST[@]}" \
-      --elevation-strategy passwordless --accept-flake-config
-    echo "✅  Switched farum-azula to the new NixOS configuration."
+build-to-rennala $local="no" $build_on="":
+    source modules/nix/_build-host.sh
+    build_cloud rennala "$build_on" "$local"
 
-# Build locally using only cache.nixos.org and switch erdtree
+# Build and switch on farum-azula (override with --local or --build-on HOST)
 [unix]
+[arg("local", long="local", value="yes", help="Build here instead of on the target")]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [script]
-build-to-erdtree-skip-cache:
+build-to-farum-azula $local="no" $build_on="":
+    source modules/nix/_build-host.sh
+    build_cloud farum-azula "$build_on" "$local"
+
+# Build and switch on erdtree (override with --local or --build-on HOST)
+[unix]
+[arg("local", long="local", value="yes", help="Build here instead of on the target")]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
+[script]
+build-to-erdtree $local="no" $build_on="":
+    source modules/nix/_build-host.sh
+    build_cloud erdtree "$build_on" "$local"
+
+# Build and switch on siofra (override with --local or --build-on HOST)
+[unix]
+[arg("local", long="local", value="yes", help="Build here instead of on the target")]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
+[script]
+build-to-siofra $local="no" $build_on="":
+    source modules/nix/_build-host.sh
+    build_cloud siofra "$build_on" "$local"
+
+# Switch erdtree using only cache.nixos.org (build locally by default)
+[unix]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
+[script]
+build-to-erdtree-skip-cache $build_on="":
     set -euo pipefail
-    echo "🔨  Building NixOS locally using only cache.nixos.org, then switching erdtree 🌳..."
-    SSH_USER=$(just _secret-domain sshUser)
-    {{ with_github_auth }} nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" \
-      --elevation-strategy passwordless --accept-flake-config -- \
+    source modules/nix/_build-host.sh
+    user=$(just _secret-domain sshUser)
+    build_to erdtree "$build_on" no "$user@erdtree" "" -- \
       --option substituters https://cache.nixos.org --option extra-substituters ''
-    echo "✅  Switched erdtree to the new NixOS configuration."
 
-# Build and switch on erdtree (pass --local to build here)
+# Switch melina (optional LAN address and SSH port, build locally by default)
 [unix]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [script]
-build-to-erdtree local="":
+build-to-melina $host="192.168.0.236" $port="222" $build_on="":
     set -euo pipefail
-    SSH_USER=$(just _secret-domain sshUser)
-    # Default: build in place on the box (native x86_64, 32 cores — beats
-    # building on the Mac, where x86_64-linux runs emulated under virby).
-    # --local: build here instead (omit --build-host; localhost would ssh to :22).
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@erdtree")
-    if [ "{{ local }}" = "--local" ]; then
-      BUILD_HOST_ARGS=()
-      echo "🔨  Building NixOS locally, then switching erdtree 🌳..."
-    else
-      echo "🔨  Building and switching NixOS on erdtree 🌳..."
+    source modules/nix/_build-host.sh
+    user=$(just _secret-domain sshUser)
+    if [[ ! $host =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ || ! $port =~ ^[0-9]+$ ]]; then
+      echo 'Expected a hostname or IPv4 address and a numeric SSH port.' >&2
+      exit 2
     fi
-    {{ with_github_auth }} nh os switch . -H erdtree --target-host "$SSH_USER@erdtree" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
-    echo "✅  Switched erdtree to the new NixOS configuration."
-
-# Build and switch on siofra (pass --local to build here)
-[unix]
-[script]
-build-to-siofra local="":
-    set -euo pipefail
-    SSH_USER=$(just _secret-domain sshUser)
-    # Default: build in place on the box. --local: build here (omit --build-host;
-    # localhost would ssh to :22). Use --local if the small VPS can't build.
-    BUILD_HOST_ARGS=(--build-host "$SSH_USER@siofra")
-    if [ "{{ local }}" = "--local" ]; then
-      BUILD_HOST_ARGS=()
-      echo "🔨  Building NixOS locally, then switching siofra 🌊..."
+    # nh shares SSH options between hosts. Scope the nonstandard port to Melina.
+    if [[ -n $build_on ]]; then
+      ssh_config=$(mktemp /tmp/melina-ssh.XXXXXXXX)
+      trap 'rm -f -- "$ssh_config"' EXIT
+      printf 'Host %s\n  Port %s\nHost *\n  Include ~/.ssh/config /etc/ssh/ssh_config\n' "$host" "$port" > "$ssh_config"
+      export NIX_SSHOPTS="-F $ssh_config"
     else
-      echo "🔨  Building and switching NixOS on siofra 🌊..."
+      export NIX_SSHOPTS="-p $port"
     fi
-    {{ with_github_auth }} nh os switch . -H siofra --target-host "$SSH_USER@siofra" "${BUILD_HOST_ARGS[@]}" --elevation-strategy passwordless --accept-flake-config
-    echo "✅  Switched siofra to the new NixOS configuration."
-
-# Switch melina (home-automation box) over SSH (defaults to its LAN
-# IP; sshd listens on 222 — :22 on the tailnet is Tailscale SSH)
-
-# Build locally and switch melina over SSH (LAN address and port by default)
-[unix]
-[script]
-build-to-melina host="192.168.0.236" port="222":
-    set -euo pipefail
-    echo "🔨  Building NixOS locally, then switching melina 🏡 ({{ host }}:{{ port }})..."
-    SSH_USER=$(just _secret-domain sshUser)
-    export NIX_SSHOPTS="-p {{ port }}"
-    {{ with_github_auth }} nh os switch . -H melina --target-host "$SSH_USER@{{ host }}" --elevation-strategy passwordless --accept-flake-config
-    echo "✅  Switched melina to the new NixOS configuration."
+    build_to melina "$build_on" no "$user@$host" ""
 
 # Build for malenia on erdtree and switch now or use --boot-only for the next reboot (optional IP)
 [unix]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [arg("deck", long="deck", value="yes", help="Build on the Steam Deck instead of erdtree")]
 [arg("local", long="local", value="yes", help="Build here instead of on erdtree")]
 [arg("boot_only", long="boot-only", value="yes", help="Set the next boot default without switching the running system")]
 [arg("keep_going", long="keep-going", value="yes", help="Keep building independent packages after a build failure")]
 [script]
-build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no" $keep_going="no":
+build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no" $keep_going="no" $build_on="":
     set -euo pipefail
-    if [ "$deck" = "yes" ] && [ "$local" = "yes" ]; then
-      echo "Choose either --deck or --local, not both." >&2
+    source modules/nix/_build-host.sh
+    if [[ $deck == yes && ( $local == yes || -n $build_on ) ]]; then
+      echo 'Choose only one of --deck, --local or --build-on.' >&2
       exit 2
     fi
-    target="malenia 🎮"
-    if [ "$host" != malenia ]; then
-      target+=" ($host)"
-    fi
-    SSH_USER=$(just _secret-domain sshUser)
-    SSH_TARGET="$SSH_USER@$host"
-    NH_ARGS=(--target-host "$SSH_TARGET")
-    if [ "$deck" = "yes" ]; then
-      NH_ARGS+=(--build-host "$SSH_TARGET")
-      builder="on $target"
-    elif [ "$local" = "no" ]; then
-      NH_ARGS+=(--build-host "$SSH_USER@erdtree")
-      builder="on erdtree 🌳"
-    else
-      builder="locally"
-    fi
-    if [ "$keep_going" = "yes" ]; then
-      NH_ARGS+=(--keep-going)
-    fi
-    action=switch
-    if [ "$boot_only" = "yes" ]; then
-      action=boot
-    fi
-    echo "🔨  Building NixOS $builder for $target (nh os $action)..."
-    {{ with_github_auth }} nh os "$action" . -H malenia "${NH_ARGS[@]}" \
-      --elevation-strategy "$(command -v sudo)" --accept-flake-config
-    if [ "$action" = boot ]; then
-      echo "✅  Malenia will use the new NixOS configuration on next boot."
-    else
-      echo "✅  Switched malenia to the new NixOS configuration."
-    fi
+    user=$(just _secret-domain sshUser)
+    builder="$user@erdtree"
+    if [[ $deck == yes ]]; then builder="$user@$host"; fi
+    set --
+    if [[ $keep_going == yes ]]; then set -- --keep-going; fi
+    build_to malenia "$build_on" "$local" "$user@$host" "$builder" "$@"
 
-# Switch scarab (Pi) over SSH via nh.
-# Builds locally — aarch64 offloads to the virby linux builder — then copies the
-# closure to the Pi and switches. Deploys as the `joe` user (root ssh login is
-# disabled); joe has passwordless sudo, hence --elevation-strategy passwordless.
-# Pass an IP if scarab.local won't resolve (e.g. just build-to-scarab
-# 192.168.0.18). --fallback + http2=false dodge the attic cache's flaky
-# NARs/HTTP2 the way build-scarab-image does.
-
-# Build locally and switch scarab over SSH (pass an IP if scarab.local fails)
+# Switch scarab over SSH (optional IP and user, build locally by default)
 [unix]
+[arg("build_on", long="build-on", help="Build on HOST or USER@HOST over SSH")]
 [script]
-build-to-scarab host="scarab.local" user="joe":
-    set -euo pipefail
-    echo "🔨  Building NixOS locally, then switching scarab 🕷️ ({{ user }}@{{ host }})..."
-    nix_github_auth_config='http2 = false' {{ with_github_auth }} nh os switch . -H scarab --target-host "{{ user }}@{{ host }}" --elevation-strategy passwordless --accept-flake-config --fallback
-    echo "✅  Switched scarab to the new NixOS configuration. Reboot if the kernel or an overlay changed."
+build-to-scarab $host="scarab.local" $user="joe" $build_on="":
+    source modules/nix/_build-host.sh
+    # Avoid HTTP/2 errors and fall back when the cache serves partial NARs.
+    export nix_github_auth_config='http2 = false'
+    build_to scarab "$build_on" no "$user@$host" "" --fallback
+    echo "Reboot if the kernel or an overlay changed."
 
 # ── Bootstrap (first deploy onto a fresh machine) ─────────────────────────
 
