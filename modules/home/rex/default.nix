@@ -98,7 +98,8 @@ in
           '';
         };
         xdg.configFile."rex/dotfiles.lua".text =
-          builtins.readFile ./_lib/ghostty.lua
+          builtins.readFile ./_lib/resume.lua
+          + builtins.readFile ./_lib/ghostty.lua
           + "\n"
           + lib.concatMapStrings (host: ''
             rex.host {

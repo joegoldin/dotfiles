@@ -2,6 +2,7 @@
 {
   den.aspects.cli-packages.includes = [
     den.aspects.audiomemo
+    den.aspects.devenv
     den.aspects.pueue
     den.aspects.shell-tools
     den.aspects.zmx
@@ -86,7 +87,6 @@
 
         nix-tooling = [
           cachix
-          unstable.devenv
           nil
           nix-output-monitor # nom: pretty nix build progress with percentage
           nix-your-shell

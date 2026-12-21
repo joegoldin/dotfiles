@@ -23,11 +23,6 @@
 
     ${pkgs.nix-your-shell}/bin/nix-your-shell fish | source
 
-    # Not all Nix profiles expose devenv's Fish startup snippet.
-    if command -sq devenv; and not functions -q _devenv_hook
-        devenv hook fish | source
-    end
-
     # Custom key bindings for history expansion (replacing puffer-fish plugin)
     bind ! __expand_bang # Expands ! to previous command
     bind . __expand_lastarg # Expands !. to last argument

@@ -13,7 +13,11 @@
           rex-config = pkgs.runCommand "rex-config-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
             export PYTHONDONTWRITEBYTECODE=1
             python3 -m unittest discover -s ${./_lib} -p 'test_*.py'
-            ${inputs.rex.packages.${system}.rex}/bin/rex config check ${./_lib/ghostty.lua}
+            cat ${./_lib/resume.lua} ${./_lib/ghostty.lua} > init.lua
+            ${inputs.rex.packages.${system}.rex}/bin/rex config check init.lua > rules
+            grep -F 'command: pi --session <uuid>' rules
+            grep -F 'command: claude --resume <uuid>' rules
+            grep -F -- '--extension dropped, takes 1 value' rules
             touch "$out"
           '';
         }
