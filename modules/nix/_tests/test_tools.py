@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Exercise Justfile wiring without updating packages or touching the real store."""
 
+import base64
 import json
 import os
 from pathlib import Path
+import re
+import select
 import shutil
 import subprocess
 import sys
@@ -24,6 +27,7 @@ class ToolRecipes(unittest.TestCase):
         (self.work / "modules/nix").mkdir(parents=True)
         shutil.copy(ROOT / "modules/nix/_update-packages.py", self.work / "modules/nix/_real-update-packages.py")
         shutil.copy(ROOT / "modules/nix/_review-closure-findings.py", self.work / "modules/nix")
+        shutil.copy(ROOT / "modules/nix/_recipe-status.sh", self.work / "modules/nix")
         (self.work / "modules/nix/_update-packages.py").write_text(
             'import os, runpy, sys\n'
             'if sys.argv[1] == "user":\n'
@@ -60,7 +64,7 @@ class ToolRecipes(unittest.TestCase):
                 'if [[ "$*" == *builtins.currentSystem* ]]; then echo x86_64-linux; elif [[ "$*" == *".#packages."* ]]; then echo "$TARGETS"; fi ;;\n'
                 '  nix-fast-build) exit "${BUILD_RC:-0}" ;;\n'
                 '  nix-update) [[ "$*" != *broken* ]] || exit 1 ;;\n'
-                '  nh) [[ "${BUILD_RC:-0}" == 0 ]] || exit 1; '
+                '  nh) [[ "${BUILD_RC:-0}" == 0 ]] || exit "$BUILD_RC"; '
                 'while [[ "$1" != --out-link ]]; do shift; done; '
                 'ln -s /nix/store/test-system "$2" ;;\n'
                 '  sbomnix) exit "${SBOM_RC:-0}" ;;\n'
@@ -80,6 +84,48 @@ class ToolRecipes(unittest.TestCase):
 
     def calls(self):
         return self.log.read_text().splitlines() if self.log.exists() else []
+
+    def terminal_recipe(self, *args, **env):
+        master, slave = os.openpty()
+        self.addCleanup(os.close, master)
+        with os.fdopen(slave, "wb") as tty:
+            result = subprocess.run(
+                [JUST, *args], cwd=self.work, stdout=subprocess.PIPE, stderr=tty,
+                env=self.env | {"TERM": "xterm-256color", "DOTFILES_JUST_PARENT": ""} | env,
+                timeout=15,
+            )
+            # Darwin discards unread PTY output when the last slave closes.
+            data = bytearray()
+            while select.select([master], [], [], 0)[0]:
+                data.extend(os.read(master, 4096))
+        self.assertNotIn(b"\033]7501;", result.stdout)
+        reports = []
+        for body in re.findall(rb"\x1b\]7501;([^\x1b]+)\x1b\\", data):
+            fields = dict(pair.split("=", 1) for pair in body.decode().split(":"))
+            self.assertEqual(fields["app"], "just")
+            self.assertNotIn("progress", fields)
+            reports.append((fields["state"], base64.b64decode(fields["title"]).decode()))
+        return result.returncode, reports
+
+    def test_build_reports_outcome_without_arguments(self):
+        for code, state in [(0, "done"), (17, "error"), (130, "idle")]:
+            with self.subTest(code=code):
+                rc, reports = self.terminal_recipe("build", "--out-link", "private-link", BUILD_RC=str(code))
+                self.assertEqual(rc, code)
+                self.assertEqual(reports, [("working", "just build"), (state, "just build")])
+
+    def test_nested_recipe_restores_parent_until_it_finishes(self):
+        rc, reports = self.terminal_recipe("flake-update", HASH_RC="1")
+        self.assertEqual(rc, 1)
+        self.assertEqual(reports, [
+            ("working", "just flake-update"), ("working", "just update-flake-hashes"),
+            ("working", "just flake-update"), ("error", "just flake-update"),
+        ])
+
+    def test_redirected_output_has_no_terminal_metadata(self):
+        result = self.run_recipe("build", "--out-link", "result")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("\033]7501;", result.stdout + result.stderr)
 
     def test_check_validates_before_parallel_build(self):
         result = self.run_recipe("check")

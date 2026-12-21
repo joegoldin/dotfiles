@@ -1,3 +1,5 @@
+set script-interpreter := ["bash", "modules/nix/_recipe-status.sh"]
+
 [private]
 default: system-info
     @just --list
@@ -39,8 +41,9 @@ switch *args="": (_nh-darwin "switch" args)
 
 [private]
 [linux]
+[positional-arguments]
+[script]
 _nh-os action *args="": system-info _check-maintenance
-    #!/usr/bin/env bash
     if [ "{{ arch() }}" = "aarch64" ]; then
       host=farum-azula
     else
@@ -87,8 +90,9 @@ _nh-os action *args="": system-info _check-maintenance
 
 [private]
 [macos]
+[positional-arguments]
+[script]
 _nh-darwin action *args="": system-info _check-maintenance
-    #!/usr/bin/env bash
     # The Mac keeps its factory hostname (Joes-MacBook-Pro), so resolve the
     # darwinConfigurations name explicitly instead of letting nh fall back to
     # hostname.
@@ -113,8 +117,8 @@ build-to-all: build-to-erdtree build-to-siofra build-to-rennala build-to-dectus 
 
 # Build and switch on dectus (pass --local to build here)
 [unix]
+[script]
 build-to-dectus local="":
-    #!/usr/bin/env bash
     set -euo pipefail
     SSH_USER=$(just _secret-domain sshUser)
     # Default: build in place on the box. --local: build here (omit --build-host;
@@ -131,8 +135,8 @@ build-to-dectus local="":
 
 # Build and switch on rennala (pass --local to build here)
 [unix]
+[script]
 build-to-rennala local="":
-    #!/usr/bin/env bash
     set -euo pipefail
     SSH_DOMAIN=$(just _secret-domain rennalaSshDomain)
     SSH_USER=$(just _secret-domain sshUser)
@@ -156,8 +160,8 @@ build-to-rennala local="":
 
 # Build and switch on farum-azula (pass --local to build here)
 [unix]
+[script]
 build-to-farum-azula local="":
-    #!/usr/bin/env bash
     set -euo pipefail
     SSH_USER=$(just _secret-domain sshUser)
     # Default: build on the box (--build-host = target). --local: build here —
@@ -179,8 +183,8 @@ build-to-farum-azula local="":
 
 # Build locally using only cache.nixos.org and switch erdtree
 [unix]
+[script]
 build-to-erdtree-skip-cache:
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Building NixOS locally using only cache.nixos.org, then switching erdtree 🌳..."
     SSH_USER=$(just _secret-domain sshUser)
@@ -191,8 +195,8 @@ build-to-erdtree-skip-cache:
 
 # Build and switch on erdtree (pass --local to build here)
 [unix]
+[script]
 build-to-erdtree local="":
-    #!/usr/bin/env bash
     set -euo pipefail
     SSH_USER=$(just _secret-domain sshUser)
     # Default: build in place on the box (native x86_64, 32 cores — beats
@@ -210,8 +214,8 @@ build-to-erdtree local="":
 
 # Build and switch on siofra (pass --local to build here)
 [unix]
+[script]
 build-to-siofra local="":
-    #!/usr/bin/env bash
     set -euo pipefail
     SSH_USER=$(just _secret-domain sshUser)
     # Default: build in place on the box. --local: build here (omit --build-host;
@@ -231,8 +235,8 @@ build-to-siofra local="":
 
 # Build locally and switch melina over SSH (LAN address and port by default)
 [unix]
+[script]
 build-to-melina host="192.168.0.236" port="222":
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Building NixOS locally, then switching melina 🏡 ({{ host }}:{{ port }})..."
     SSH_USER=$(just _secret-domain sshUser)
@@ -246,8 +250,8 @@ build-to-melina host="192.168.0.236" port="222":
 [arg("local", long="local", value="yes", help="Build here instead of on erdtree")]
 [arg("boot_only", long="boot-only", value="yes", help="Set the next boot default without switching the running system")]
 [arg("keep_going", long="keep-going", value="yes", help="Keep building independent packages after a build failure")]
+[script]
 build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no" $keep_going="no":
-    #!/usr/bin/env bash
     set -euo pipefail
     if [ "$deck" = "yes" ] && [ "$local" = "yes" ]; then
       echo "Choose either --deck or --local, not both." >&2
@@ -295,8 +299,8 @@ build-to-malenia $host="malenia" $deck="no" $local="no" $boot_only="no" $keep_go
 
 # Build locally and switch scarab over SSH (pass an IP if scarab.local fails)
 [unix]
+[script]
 build-to-scarab host="scarab.local" user="joe":
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨  Building NixOS locally, then switching scarab 🕷️ ({{ user }}@{{ host }})..."
     nix_github_auth_config='http2 = false' {{ with_github_auth }} nh os switch . -H scarab --target-host "{{ user }}@{{ host }}" --elevation-strategy passwordless --accept-flake-config --fallback
@@ -306,17 +310,21 @@ build-to-scarab host="scarab.local" user="joe":
 
 # Install NixOS onto a fresh rennala VPS via nixos-anywhere
 [unix]
+[script]
 deploy-rennala IP:
-    @echo "🚀  Deploying Nix config to rennala VPS..."
+    set -eo pipefail
+    echo "🚀  Deploying Nix config to rennala VPS..."
     , nixos-anywhere --flake .#rennala --build-on local joe@{{ IP }}
-    @echo "✅  Deployed to rennala VPS!"
+    echo "✅  Deployed to rennala VPS!"
 
 # Install NixOS onto a fresh dectus VPS via nixos-anywhere
 [unix]
+[script]
 deploy-dectus IP USER="ubuntu":
-    @echo "🚀  Deploying Nix config to dectus VPS..."
+    set -eo pipefail
+    echo "🚀  Deploying Nix config to dectus VPS..."
     , nixos-anywhere --flake .#dectus --build-on local {{ USER }}@{{ IP }}
-    @echo "✅  Deployed to dectus VPS!"
+    echo "✅  Deployed to dectus VPS!"
 
 # For encrypted servers, UNLOCK_SECRETS_DIR points at a securely staged copy
 # of that target's enrolled /etc/secrets/initrd (see modules/services/tailnet-unlock/default.nix).
@@ -326,8 +334,8 @@ deploy-dectus IP USER="ubuntu":
 # (deploy hangs polling :22). We build our own kexec image (26.05 + all
 # redistributable firmware + bnx2x/megaraid_sas) and pass it via --kexec.
 [unix]
+[script]
 deploy-erdtree IP USER="root":
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🚀  Deploying encrypted NixOS to erdtree 🌳 ..."
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
@@ -375,8 +383,8 @@ deploy-erdtree IP USER="root":
 
 # Encrypted first-install for siofra (see deploy-erdtree for details).
 [unix]
+[script]
 deploy-siofra IP USER="root":
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🚀  Deploying encrypted NixOS to siofra 🌊 ..."
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
@@ -405,8 +413,8 @@ deploy-siofra IP USER="root":
 # /dev/nvme0n1. After first boot the box halts in the initrd — unlock with
 # `ssh melina-unlock` and enter the passphrase.
 [unix]
+[script]
 deploy-melina IP USER="root":
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🚀  Deploying encrypted NixOS to melina 🏡 ..."
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
@@ -438,8 +446,8 @@ deploy-melina IP USER="root":
 # key is NEW — replace the farum-azula entry in keys.nix with it, rekey, push, then
 # `just build-to-farum-azula`.
 [unix]
+[script]
 deploy-farum-azula IP USER="ubuntu":
-    #!/usr/bin/env bash
     set -euo pipefail
     echo "🚀  Deploying encrypted NixOS to farum-azula (Oracle ARM64) 🌩️ ..."
     TMP=$(mktemp -d); trap "rm -rf \"$TMP\"" EXIT
@@ -471,25 +479,29 @@ deploy-farum-azula IP USER="ubuntu":
 
 # Build and activate nix-darwin on a fresh Mac before installing nh
 [macos]
+[script]
 build-macos-initial:
-    @echo "🔨  Building and activating nix-darwin on torrent 🍎 for the first time..."
+    set -eo pipefail
+    echo "🔨  Building and activating nix-darwin on torrent 🍎 for the first time..."
     sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin -- switch --flake .#torrent
-    @echo "✅  Activated nix-darwin on torrent 🍎."
+    echo "✅  Activated nix-darwin on torrent 🍎."
 
 # ── Installer ISO (volcano-manor) ──────────────────────────────────────────────
 
 # Build the offline installer ISO with the full volcano-manor closure baked in
 [unix]
+[script]
 build-volcano-manor-iso:
-    @echo "🔨  Building the offline NixOS installer ISO for volcano-manor 🌋..."
-    @nix build .#nixosConfigurations.volcano-manor-installer.config.system.build.isoImage --log-format internal-json -v |& nom --json
-    @echo "✅  Installer ISO built: $(ls result/iso/*.iso)"
+    set -eo pipefail
+    echo "🔨  Building the offline NixOS installer ISO for volcano-manor 🌋..."
+    nix build .#nixosConfigurations.volcano-manor-installer.config.system.build.isoImage --log-format internal-json -v 2>&1 | nom --json
+    echo "✅  Installer ISO built: $(ls result/iso/*.iso)"
 
 # Write the built ISO to a USB device (defaults to /dev/sdb)
 [confirm("This will ERASE the target device. Continue?")]
 [unix]
+[script]
 write-iso device="":
-    #!/usr/bin/env bash
     set -euo pipefail
     ISO=$(ls result/iso/*.iso 2>/dev/null | head -1)
     if [ -z "$ISO" ]; then
@@ -537,10 +549,12 @@ write-iso device="":
 # (e.g. the attic cache occasionally truncates firmware/zfs-user NARs).
 # Build the scarab SD-card image (uncompressed .img)
 [unix]
+[script]
 build-scarab-image:
-    @echo "🔨  Building the aarch64 NixOS SD card image for scarab 🕷️ (compiling the Pi kernel if needed)..."
-    @nix build .#nixosConfigurations.scarab.config.system.build.sdImage --accept-flake-config --fallback --log-format internal-json -v |& nom --json
-    @echo "✅  SD card image built: $(ls result/sd-image/*.img)"
+    set -eo pipefail
+    echo "🔨  Building the aarch64 NixOS SD card image for scarab 🕷️ (compiling the Pi kernel if needed)..."
+    nix build .#nixosConfigurations.scarab.config.system.build.sdImage --accept-flake-config --fallback --log-format internal-json -v 2>&1 | nom --json
+    echo "✅  SD card image built: $(ls result/sd-image/*.img)"
 
 # Bake the SSH host key into the built image's ext4 root and emit a standalone,
 # ready-to-flash .img — no block device is touched. Pure userspace (debugfs), so
@@ -555,8 +569,8 @@ build-scarab-image:
 # of 1Password.
 # Usage: just bake-scarab-image [out.img] [img=/path/to/raw.img] [item=] [vault=] [key=]
 [unix]
+[script]
 bake-scarab-image out="scarab-sd.img" img="" item="Crawler RasPi Nixos SSH Key" vault="Private" key="":
-    #!/usr/bin/env bash
     set -euo pipefail
     IMG="{{ img }}"
     if [ -z "$IMG" ]; then
@@ -677,8 +691,8 @@ nix_system := arch() + "-" + if os() == "macos" { "darwin" } else { os() }
 # Validate flake outputs, then evaluate/build this system's checks in parallel.
 # Keep flake check's validation gate: nix-fast-build alone is not equivalent.
 [unix]
+[script]
 check: lint
-    #!/usr/bin/env bash
     set -euo pipefail
     export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1 NIXPKGS_ALLOW_UNFREE=1 NIXPKGS_ALLOW_BROKEN=1
     echo "🔍  Checking Nix config for {{ nix_system }}..."
@@ -691,16 +705,20 @@ check: lint
 
 # Build a flake output group in parallel without activating it
 [unix]
+[script]
 fast-build target="checks" *args="":
-    @echo '🔨  Building {{ target }} for {{ nix_system }} in parallel (no activation)...'
+    set -eo pipefail
+    echo '🔨  Building {{ target }} for {{ nix_system }} in parallel (no activation)...'
     nix-fast-build --flake '.#{{ target }}.{{ nix_system }}' --eval-workers 2 --max-jobs 2 {{ args }}
 
 # Format all nix files (nixfmt)
 [unix]
+[script]
 lint:
-    @echo "📝  Linting Nix config..."
-    @nix --extra-experimental-features 'nix-command flakes' fmt
-    @echo "✅  Nix config linted!"
+    set -eo pipefail
+    echo "📝  Linting Nix config..."
+    nix --extra-experimental-features 'nix-command flakes' fmt
+    echo "✅  Nix config linted!"
 
 # pi is not a flake input, so `flake-update` cannot reach it. pi-nix builds pi
 # from the GitHub source tarball, because its tooling needs the source tree:
@@ -721,8 +739,8 @@ lint:
 #
 # Bump pi to the newest upstream tag (pi is not a flake input).
 [unix]
+[script]
 update-pi:
-    #!/usr/bin/env bash
     set -euo pipefail
     pinix="{{ justfile_directory() }}/../Development/pi-nix"
     [[ -d "$pinix" ]] || { echo "❌  pi-nix not found at $pinix"; exit 1; }
@@ -741,8 +759,8 @@ update-pi:
 
 # Update every flake input. NOTE: pi is not one of them — see `just update-pi`.
 [unix]
+[script]
 flake-update:
-    #!/usr/bin/env bash
     set -euo pipefail
     nixflags=(--extra-experimental-features 'nix-command flakes')
     echo "🔄  Updating flake..."
@@ -752,32 +770,38 @@ flake-update:
 
 # Refresh local Cargo vendor pins for Punktfunk and Gram.
 [unix]
+[script]
 update-flake-hashes:
-    @{{ with_github_auth }} python3 modules/nix/_update-flake-hashes.py
+    set -eo pipefail
+    {{ with_github_auth }} python3 modules/nix/_update-flake-hashes.py
 
 # Discover local release packages; selectors restrict the update to particular outputs.
 [unix]
 [positional-arguments]
+[script]
 update-pkgs *names:
-    #!/usr/bin/env bash
     set -euo pipefail
     python3 modules/nix/_update-packages.py nix "$@"
 
 # Inspect the Linux update plan without fetching releases or installing anything.
 [linux]
+[script]
 update-plan:
-    @python3 modules/nix/_update-packages.py plan
+    set -eo pipefail
+    python3 modules/nix/_update-packages.py plan
 
 # Update the current Linux user's independently installed tools, not system services.
 [linux]
+[script]
 update-user-tools:
-    @python3 modules/nix/_update-packages.py user
+    set -eo pipefail
+    python3 modules/nix/_update-packages.py user
 
 # Audit a built Nix closure. Fail on High/Critical findings or a scanner error.
 [unix]
 [positional-arguments]
+[script]
 audit-closure closure:
-    #!/usr/bin/env bash
     set -euo pipefail
     scratch=$(mktemp -d)
     trap 'rm -rf -- "$scratch"' EXIT
@@ -796,8 +820,8 @@ audit-closure closure:
 
 [private]
 [unix]
+[script]
 _update-build-audit:
-    #!/usr/bin/env bash
     set -euo pipefail
     scratch=$(mktemp -d)
     trap 'rm -rf -- "$scratch"' EXIT
@@ -820,22 +844,24 @@ update-all: flake-update update-pkgs _update-build-audit
 # generations explicitly with sudo first, then let nh clean the user profiles
 # + gcroots, then sweep every now-unreferenced path from the store.
 [unix]
+[script]
 nix-gc:
-    @echo "🧹  Pruning root-owned system generations (needs sudo, keeps last 5)…"
+    set -eo pipefail
+    echo "🧹  Pruning root-owned system generations (needs sudo, keeps last 5)…"
     sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +5
-    @echo "🧹  Cleaning user profiles + gcroots…"
+    echo "🧹  Cleaning user profiles + gcroots…"
     nh clean all --keep-since 7d --keep 3
-    @echo "🧹  Sweeping unreferenced store paths…"
+    echo "🧹  Sweeping unreferenced store paths…"
     nix store gc
-    @echo "✅  Garbage collected!"
+    echo "✅  Garbage collected!"
 
 # Preview fast GC without changing profile retention. This newer collector
 # writes Nix's DB directly; keep nix-gc above as the conservative default.
 # --dry-run can still clean stale auto-root links and take the GC lock.
 # To collect after reviewing: just nix-gc-fast collect
 [unix]
+[script]
 nix-gc-fast mode="preview":
-    #!/usr/bin/env bash
     set -euo pipefail
     case "{{ mode }}" in
       preview) sudo fast-nix-gc --dry-run --no-vacuum ;;
@@ -844,8 +870,8 @@ nix-gc-fast mode="preview":
     esac
 
 # Register the projects declared in the Hydra project registry.
+[script]
 hydra-projects user="joe":
-    #!/usr/bin/env bash
     set -euo pipefail
     url=$(just _secret-domain hydraUrl)
     user={{ quote(user) }}
