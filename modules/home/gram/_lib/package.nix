@@ -25,6 +25,9 @@ in
       inherit (final) pname version;
       hash = cargoHash;
     };
+    # rav1d assembles its x86 SIMD routines with NASM.
+    nativeBuildInputs =
+      old.nativeBuildInputs ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isx86 pkgs.nasm;
     patches = (old.patches or [ ]) ++ [ ./file-location.patch ];
     postPatch = (old.postPatch or "") + ''
       mkdir -p crates/gram/src/gram/open_listener
