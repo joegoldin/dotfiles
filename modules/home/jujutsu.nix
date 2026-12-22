@@ -50,13 +50,6 @@
             };
 
             ui.default-command = "log";
-
-            # Use Watchman to find changes when jj snapshots, but don't pin
-            # idle watches with a background snapshot trigger.
-            fsmonitor = {
-              backend = "watchman";
-              watchman.register-snapshot-trigger = false;
-            };
           };
         };
 
