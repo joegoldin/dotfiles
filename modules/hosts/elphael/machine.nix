@@ -16,6 +16,16 @@ in
     }:
     let
       fonts = import ../../_data/fonts { inherit pkgs lib dotfiles-assets; };
+      motuCaptureRecover = pkgs.writeShellApplication {
+        name = "motu-capture-recover";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.gnugrep
+          pkgs.systemd
+          config.services.pipewire.package
+        ];
+        text = builtins.readFile ./_motu-capture-recover.sh;
+      };
       displaylinkWedgeWatchdog = pkgs.writeShellApplication {
         name = "displaylink-wedge-watchdog";
         runtimeInputs = with pkgs; [
@@ -307,6 +317,26 @@ in
           OnUnitActiveSec = "15s";
           AccuracySec = "1s";
           Unit = "displaylink-wedge-watchdog.service";
+        };
+      };
+
+      # Check in the desktop user's session so pw-cli reaches the same graph.
+      systemd.user.services.motu-capture-recover = {
+        description = "Recover stalled MOTU M2 capture after resume";
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = lib.getExe motuCaptureRecover;
+          TimeoutStartSec = "10s";
+        };
+      };
+      systemd.user.timers.motu-capture-recover = {
+        description = "Check for a persistent MOTU M2 capture overrun";
+        wantedBy = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+        timerConfig = {
+          OnActiveSec = "15s";
+          OnUnitActiveSec = "15s";
+          AccuracySec = "1s";
         };
       };
 

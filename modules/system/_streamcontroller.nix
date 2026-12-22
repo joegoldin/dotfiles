@@ -1,7 +1,7 @@
 { pkgs }:
 let
   package = (pkgs.unstable.streamcontroller.override { isKde = true; }).overrideAttrs (old: {
-    version = "1.5.0-beta.15-unstable-2026-11-16";
+    version = "1.5.0-beta.16-unstable-2026-11-16";
     src = pkgs.fetchFromGitHub {
       owner = "joegoldin";
       repo = "StreamController";
